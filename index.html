@@ -218,7 +218,7 @@ function applyState(){
   renderChatList();
 }
 let googleChoicePending=false;
-async function loginGoogle(){try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});googleChoicePending=true;const result=await firebase.auth().signInWithPopup(provider);if(result?.user&&!(identityMode==='account'&&authUser?.uid===result.user.uid))void loadIdentity(result.user,'account');}catch(e){setStatus('Não foi possível entrar com Google. Tente novamente ou escolha visitante.');}finally{googleChoicePending=false;}}
+async function loginGoogle(){try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});googleChoicePending=true;const result=await firebase.auth().signInWithPopup(provider);if(result?.user&&!(identityMode==='account'&&authUser?.uid===result.user.uid))void loadIdentity(result.user,'account');}catch(e){console.error('Falha ao entrar com Google:',e);const code=String(e?.code||'').replace(/[^a-z0-9_/-]/gi,'');setStatus('Não foi possível entrar com Google'+(code?' ('+code+')':'')+'. Tente novamente ou escolha visitante.');}finally{googleChoicePending=false;}}
 async function logoutGoogle(){if(confirm('Sair da conta Google?'))try{await firebase.auth().signOut();}catch(e){setStatus('Falha ao sair: '+e.message);}}
 function modoVisitante(){if(authUser||identityMode==='account')return;void loadIdentity(null,'guest');}
 function recuperarBackupPendente(){
@@ -647,7 +647,7 @@ Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentid
     if (turnos.length && turnos[turnos.length - 1].role === 'user') {
       mensagem = turnos.pop().parts[0].text + '\n' + mensagem;
     }
-    const modeloIA = getGenerativeModel(ai, { model: 'gemini-2.5-flash-lite', systemInstruction: instrucao });
+    const modeloIA = getGenerativeModel(ai, { model: 'gemini-3.5-flash-lite', systemInstruction: instrucao });
     const chat = modeloIA.startChat({ history: turnos });
     const result = await chat.sendMessage(mensagem);
     if(epoch!==identityEpoch) throw new Error('Identidade alterada; resposta descartada.');
@@ -656,7 +656,7 @@ Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentid
 
   window.dakeAtualizarLembrancas = async function(mensagemUsuario,respostaDake,lembrancasAtuais='') {
     const epoch=identityEpoch;
-    const model=getGenerativeModel(ai,{model:'gemini-2.5-flash-lite',systemInstruction:'Atualize as lembranças pessoais persistentes do Dake em português do Brasil. Use apenas informações que o usuário revelou ou confirmou explicitamente. Registre fatos úteis e relativamente estáveis sobre conversas, personalidade, gostos, preferências e projetos em andamento. Não invente, não deduza como fato e não inclua senhas, códigos, chaves, dados de pagamento ou detalhes sensíveis passageiros. Preserve lembranças atuais, a menos que a nova fala as corrija ou atualize. Retorne somente a lista curta atualizada, uma por linha, sem introdução.'});
+    const model=getGenerativeModel(ai,{model:'gemini-3.5-flash-lite',systemInstruction:'Atualize as lembranças pessoais persistentes do Dake em português do Brasil. Use apenas informações que o usuário revelou ou confirmou explicitamente. Registre fatos úteis e relativamente estáveis sobre conversas, personalidade, gostos, preferências e projetos em andamento. Não invente, não deduza como fato e não inclua senhas, códigos, chaves, dados de pagamento ou detalhes sensíveis passageiros. Preserve lembranças atuais, a menos que a nova fala as corrija ou atualize. Retorne somente a lista curta atualizada, uma por linha, sem introdução.'});
     const prompt=`LEMBRANÇAS ATUAIS (editáveis pelo usuário):\n${String(lembrancasAtuais||'(nenhuma)')}\n\nNOVA TROCA:\nUsuário: ${String(mensagemUsuario||'')}\nDake: ${String(respostaDake||'')}\n\nAtualize a lista apenas se houver informação nova e útil para personalizar conversas futuras. Se não houver, devolva as lembranças atuais sem alterações. O usuário pode editar ou apagar esta lista.`;
     const result=await model.generateContent(prompt);if(epoch!==identityEpoch)return String(lembrancasAtuais||'');return result.response.text().trim();
   };
@@ -670,7 +670,7 @@ Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentid
       .slice(-30).map(item=>({role:item.type==='user'?'user':'model',parts:[{text:item.text}]}));
     const turnos=[];
     for(const item of historico){if(!turnos.length&&item.role!=='user')continue;const anterior=turnos[turnos.length-1];if(anterior&&anterior.role===item.role)anterior.parts[0].text+='\n'+item.parts[0].text;else turnos.push(item);}
-    const modeloIA=getGenerativeModel(ai,{model:'gemini-2.5-flash-lite',systemInstruction:instrucao});
+    const modeloIA=getGenerativeModel(ai,{model:'gemini-3.5-flash-lite',systemInstruction:instrucao});
     const chat=modeloIA.startChat({history:turnos});
     const contexto=motivo==='ausencia'?'A pessoa acabou de sair da aba e verá a resposta quando voltar.':'A pessoa está há alguns minutos sem interagir com o app.';
     const prompt=`${contexto} Use o histórico recente para criar UMA ideia de projeto original, prática e adequada ao perfil de ${perfil.nome||'Usuário'}. Responda em português do Brasil com: título curto, objetivo, por que pode ser interessante e três primeiros passos simples. Não responda apenas pedindo que a pessoa volte ou converse; entregue uma ideia completa que ela possa aceitar, adaptar ou recusar. Evite repetir ideias já presentes no histórico.`;
