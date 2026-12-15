@@ -93,8 +93,8 @@ let speechRecognition = null;
 let recognitionActive = false;
 let memoryRevision = 0, memoryUpdateChain = Promise.resolve();
 let proactiveTimer = null, proactiveBusy = false, proactiveListenersInstalled = false;
+let proactiveIdeaUtterance = null;
 const PROACTIVE_IDLE_MS = 5 * 60 * 1000, PROACTIVE_COOLDOWN_MS = 60 * 60 * 1000;
-
 function carregarLocal(chave, padrao) {
   try {
     const valor = localStorage.getItem(chave);
@@ -308,16 +308,17 @@ function desenharMensagem(item) {
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-function selecionarConversa(id){if(!identityReady)return;saveCurrentConversation();const c=conversations.find(x=>x.id===id);if(!c)return;currentChatId=id;chatHistory=c.history||[];applyState();scheduleSave();}
-function criarConversa(){if(!identityReady)return;saveCurrentConversation();const c={id:(crypto.randomUUID?crypto.randomUUID():`chat-${Date.now()}-${Math.random().toString(36).slice(2)}`),name:'Nova conversa',history:[]};conversations.unshift(c);currentChatId=c.id;chatHistory=[];applyState();renderChatList();scheduleSave();document.getElementById('userInput')?.focus();}
+function selecionarConversa(id){if(!identityReady)return;saveCurrentConversation();const c=conversations.find(x=>x.id===id);if(!c)return;if(id!=='dake-ideas')interromperFalaDeIdeia();currentChatId=id;chatHistory=c.history||[];applyState();scheduleSave();}
+function criarConversa(){if(!identityReady)return;interromperFalaDeIdeia();saveCurrentConversation();const c={id:(crypto.randomUUID?crypto.randomUUID():`chat-${Date.now()}-${Math.random().toString(36).slice(2)}`),name:'Nova conversa',history:[]};conversations.unshift(c);currentChatId=c.id;chatHistory=[];applyState();renderChatList();scheduleSave();document.getElementById('userInput')?.focus();}
 function abrirMenuConversa(id,x,y){menuChatId=id;const m=document.getElementById('chatMenu');if(m){m.hidden=false;m.style.left=Math.max(8,Math.min(x,innerWidth-170))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-100))+'px';}}
 function fecharMenuConversa(){const m=document.getElementById('chatMenu');if(m)m.hidden=true;menuChatId=null;}
 function renomearConversaMenu(){const c=conversations.find(x=>x.id===menuChatId);fecharMenuConversa();if(!c)return;const n=prompt('Novo nome para a conversa:',c.name);if(n&&n.trim()){c.name=n.trim().slice(0,80);renderChatList();scheduleSave();}}
-async function excluirConversaMenu(){const id=menuChatId,c=conversations.find(x=>x.id===id);fecharMenuConversa();if(!c||!confirm(`Excluir “${c.name}” e todo o histórico desta conversa?`))return;conversations=conversations.filter(x=>x.id!==id);if(identityMode==='account')pendingChatDeletes.add(id);if(!conversations.length)conversations=[{id:(crypto.randomUUID?crypto.randomUUID():`chat-${Date.now()}`),name:'Nova conversa',history:[]}];if(currentChatId===id){currentChatId=conversations[0].id;chatHistory=conversations[0].history||[];applyState();}renderChatList();scheduleSave();const status=document.getElementById('userStatus');if(status)status.textContent=identityMode==='account'?'Exclusão aguardando sincronização segura.':'Conversa excluída deste aparelho.';}
+async function excluirConversaMenu(){const id=menuChatId,c=conversations.find(x=>x.id===id);fecharMenuConversa();if(!c||!confirm(`Excluir “${c.name}” e todo o histórico desta conversa?`))return;if(id==='dake-ideas')interromperFalaDeIdeia();conversations=conversations.filter(x=>x.id!==id);if(identityMode==='account')pendingChatDeletes.add(id);if(!conversations.length)conversations=[{id:(crypto.randomUUID?crypto.randomUUID():`chat-${Date.now()}`),name:'Nova conversa',history:[]}];if(currentChatId===id){currentChatId=conversations[0].id;chatHistory=conversations[0].history||[];applyState();}renderChatList();scheduleSave();const status=document.getElementById('userStatus');if(status)status.textContent=identityMode==='account'?'Exclusão aguardando sincronização segura.':'Conversa excluída deste aparelho.';}
 
 document.addEventListener('click',e=>{if(!e.target.closest('#chatMenu'))fecharMenuConversa();});
 function switchTab(tabId, event) {
   if (event) event.preventDefault();
+  if(tabId!=='chatTab')interromperFalaDeIdeia();
   document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
   const targetTab = document.getElementById(tabId);
@@ -574,31 +575,39 @@ function registrarAtividadeProativa(){if(!proactiveBusy)armProactiveIdeaTimer();
 function instalarGatilhosProativos(){
   if(proactiveListenersInstalled)return; proactiveListenersInstalled=true;
   ['pointerdown','keydown','touchstart'].forEach(eventName=>document.addEventListener(eventName,registrarAtividadeProativa,{passive:true}));
-  document.addEventListener('visibilitychange',()=>{if(!identityReady||settingsState.proactiveIdeasEnabled===false)return;if(document.hidden){if(proactiveTimer)clearTimeout(proactiveTimer);proactiveTimer=null;void enviarMensagemProativa('ausencia');}else registrarAtividadeProativa();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)interromperFalaDeIdeia();if(!identityReady||settingsState.proactiveIdeasEnabled===false)return;if(document.hidden){if(proactiveTimer)clearTimeout(proactiveTimer);proactiveTimer=null;void enviarMensagemProativa('ausencia');}else registrarAtividadeProativa();});
+}
+function interromperFalaDeIdeia(){
+  if(proactiveIdeaUtterance){proactiveIdeaUtterance=null;if('speechSynthesis'in window)window.speechSynthesis.cancel();}
+  const status=document.getElementById('audioStatus');if(status&&/ideia/i.test(status.textContent))audioStatus('Ditado e leitura de voz dependem do suporte do navegador.');
 }
 function falarIdeiaProativa(texto){
+  if(currentChatId!=='dake-ideas'||document.hidden||!document.getElementById('chatTab')?.classList.contains('active'))return;
   if(settingsState.autonomousSpeechEnabled===false)return;
   if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance){audioStatus('A ideia foi salva no chat; fala em voz alta indisponível neste navegador.');return;}
   if(window.speechSynthesis.speaking||window.speechSynthesis.pending){audioStatus('A ideia foi salva no chat; outra fala já está em andamento.');return;}
   const textoLimpo=textoSemEmojis(texto);if(!textoLimpo)return;
-  const utterance=new SpeechSynthesisUtterance(textoLimpo);utterance.lang='pt-BR';utterance.onstart=()=>audioStatus('O Dake está falando uma ideia de projeto.');utterance.onend=()=>audioStatus('Ideia falada e salva em “Ideias do Dake”.');utterance.onerror=()=>audioStatus('A ideia está salva em “Ideias do Dake”; o navegador interrompeu a fala.');
-  try{window.speechSynthesis.speak(utterance);if(document.hidden)audioStatus('Ideia salva; tentando falar em segundo plano. O navegador pode suspender o áudio.');}catch(e){audioStatus('Ideia salva em “Ideias do Dake”; não foi possível iniciar o áudio.');}
+  const utterance=new SpeechSynthesisUtterance(textoLimpo);proactiveIdeaUtterance=utterance;utterance.lang='pt-BR';
+  utterance.onstart=()=>{if(proactiveIdeaUtterance===utterance&&currentChatId==='dake-ideas')audioStatus('O Dake está falando uma ideia de projeto.');};
+  utterance.onend=()=>{if(proactiveIdeaUtterance===utterance){proactiveIdeaUtterance=null;if(currentChatId==='dake-ideas')audioStatus('Ideia falada e salva em “Ideias do Dake”.');}};
+  utterance.onerror=()=>{if(proactiveIdeaUtterance===utterance){proactiveIdeaUtterance=null;if(currentChatId==='dake-ideas')audioStatus('A ideia está salva em “Ideias do Dake”; o navegador interrompeu a fala.');}};
+  try{window.speechSynthesis.speak(utterance);}catch(e){proactiveIdeaUtterance=null;audioStatus('Ideia salva em “Ideias do Dake”; não foi possível iniciar o áudio.');}
 }
 async function enviarMensagemProativa(motivo='inatividade'){
   if(!identityReady||settingsState.proactiveIdeasEnabled===false||proactiveBusy)return;
   if(enviandoMensagem){armProactiveIdeaTimer();return;}
   if(typeof window.dakeGerarIdeiaProativa!=='function'){armProactiveIdeaTimer();return;}
   const last=Number(settingsState.proactiveIdeaLastAt||0);if(Date.now()-last<PROACTIVE_COOLDOWN_MS){armProactiveIdeaTimer();return;}
-  proactiveBusy=true;const epoch=identityEpoch,status=document.getElementById('userStatus');if(status)status.textContent='O Dake está criando uma ideia de projeto…';audioStatus('O Dake está pensando em uma ideia de projeto.');
+  proactiveBusy=true;const epoch=identityEpoch;
   try{
     const idea=String(await window.dakeGerarIdeiaProativa(motivo)||'').trim();if(epoch!==identityEpoch||!identityReady||settingsState.proactiveIdeasEnabled===false)return;if(!idea)throw new Error('A IA retornou uma ideia vazia.');
     saveCurrentConversation();let ideasChat=conversations.find(c=>c.id==='dake-ideas');if(!ideasChat){ideasChat={id:'dake-ideas',name:'Ideias do Dake',history:[]};conversations.unshift(ideasChat);}if(!Array.isArray(ideasChat.history))ideasChat.history=[];
     const intro=motivo==='ausencia'?'Uma ideia de projeto que pensei enquanto você estava fora:':'Uma ideia de projeto para você:';
     const item={sender:'Dake',text:`${intro}\n\n${idea}`,type:'bot',createdAt:new Date().toISOString()};ideasChat.history.push(item);
     settingsState={...settingsState,proactiveIdeaLastAt:Date.now()};
-    if(motivo==='ausencia'||document.hidden){currentChatId=ideasChat.id;chatHistory=ideasChat.history;applyState();}
-    renderChatList();scheduleSave();void persistAll(epoch);if(status)status.textContent='Nova ideia salva em “Ideias do Dake”.';falarIdeiaProativa(item.text);
-  }catch(e){if(epoch===identityEpoch){console.warn('Ideia proativa indisponível:',e);if(status)status.textContent='Não foi possível gerar uma ideia agora; o Dake tentará novamente mais tarde.';}}
+    if(currentChatId===ideasChat.id){desenharMensagem(item);falarIdeiaProativa(item.text);}
+    renderChatList();scheduleSave();void persistAll(epoch);
+  }catch(e){if(epoch===identityEpoch)console.warn('Ideia proativa indisponível:',e);}
   finally{if(epoch===identityEpoch){proactiveBusy=false;armProactiveIdeaTimer();}}
 }
 
