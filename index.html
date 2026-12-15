@@ -115,7 +115,7 @@ function salvarLocal(chave, valor) {
   }
 }
 
-function setStatus(texto) { const el=document.getElementById('authStatus'); if(el) el.textContent=texto; const gate=document.getElementById('gateStatus'); if(gate && !document.getElementById('entryGate')?.hidden) gate.textContent=texto; }
+function setStatus(texto) { const el=document.getElementById('authStatus'); if(el) el.textContent=texto; const gate=document.getElementById('gateStatus'); if(gate) gate.textContent=texto; }
 function removerInterfaceAdminLegada(){document.querySelector('button[onclick*="adminTab"]')?.remove();document.getElementById('adminTab')?.remove();document.querySelector('.caixinha-vermelha-card')?.remove();}
 function showEntryGate(show){const gate=document.getElementById('entryGate');if(gate)gate.hidden=!show;}
 function setLocked(locked) { document.querySelectorAll('.app-container button,.app-container input,.app-container textarea').forEach(el=>{ if(['googleLogin','guestButton','logoutButton'].includes(el.id)) return; el.disabled=locked; }); if(locked){pararDitado();pararFala();} }
