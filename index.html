@@ -148,119 +148,412 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
-// ESTADO GLOBAL DO APP
-let chatHistory = [];
-let caixinhaVermelhaText = "";
+// ESTADO LOCAL DO APP E FUNÇÕES DA VERSÃO Dake-IA
+const STORAGE = {
+  history: 'dake-ia.chatHistory.v1',
+  profile: 'dake-ia.profile.v1',
+  settings: 'dake-ia.settings.v1',
+  redBox: 'dake-ia.redBox.v1',
+  playerId: 'dake-ia.playerId.v1'
+};
+const EMAIL_ADMIN_MESTRE = 'davibelchior61@gmail.com';
+let chatHistory = carregarLocal(STORAGE.history, []);
+let caixinhaVermelhaText = carregarLocal(STORAGE.redBox, '');
 let currentSalaId = null;
+let salaUnsubscribe = null;
+let deferredInstallPrompt = null;
+let enviandoMensagem = false;
 
-// SISTEMA DE TROCA DE ABAS (TOUCH / CLIQUE)
+function carregarLocal(chave, padrao) {
+  try {
+    const valor = localStorage.getItem(chave);
+    return valor === null ? padrao : JSON.parse(valor);
+  } catch (erro) {
+    console.warn('Não foi possível ler os dados locais do Dake.', erro);
+    return padrao;
+  }
+}
+
+function salvarLocal(chave, valor) {
+  try {
+    localStorage.setItem(chave, JSON.stringify(valor));
+    return true;
+  } catch (erro) {
+    console.warn('Não foi possível salvar os dados locais do Dake.', erro);
+    return false;
+  }
+}
+
+function normalizarTexto(texto) {
+  return String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function obterPerfil() {
+  const nomeInput = document.getElementById('nomeInput');
+  const emailInput = document.getElementById('emailInput');
+  const salvo = carregarLocal(STORAGE.profile, {});
+  return {
+    nome: (nomeInput && nomeInput.value.trim()) || salvo.nome || 'Usuário',
+    email: (emailInput && emailInput.value.trim()) || salvo.email || ''
+  };
+}
+
+function ehAdminMestre() {
+  return obterPerfil().email.trim().toLowerCase() === EMAIL_ADMIN_MESTRE;
+}
+
+function exigirAdmin() {
+  if (ehAdminMestre()) return true;
+  alert('Ação disponível apenas para o perfil administrador. Salve o perfil com o e-mail autorizado.');
+  return false;
+}
+
+function atualizarCaixinhaVermelha(novoTexto) {
+  caixinhaVermelhaText = String(novoTexto || '').trim();
+  salvarLocal(STORAGE.redBox, caixinhaVermelhaText);
+  const display = document.getElementById('caixinhaVermelhaDisplay');
+  if (display) display.textContent = caixinhaVermelhaText || 'Nenhuma trava ativa no momento.';
+}
+
+function desenharMensagem(item) {
+  const chatBox = document.getElementById('chat-box');
+  if (!chatBox) return;
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `message ${item.type === 'bot' ? 'bot' : 'user'}`;
+  const sender = document.createElement('strong');
+  sender.textContent = `${String(item.sender || 'Dake')}: `;
+  msgDiv.appendChild(sender);
+  msgDiv.appendChild(document.createTextNode(String(item.text || '')));
+  chatBox.appendChild(msgDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
 function switchTab(tabId, event) {
-  if(event) event.preventDefault();
-  const tabs = document.querySelectorAll('.tab-content');
-  const btns = document.querySelectorAll('.tab-btn');
-  tabs.forEach(tab => tab.classList.remove('active'));
-  btns.forEach(btn => btn.classList.remove('active'));
-  
+  if (event) event.preventDefault();
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
   const targetTab = document.getElementById(tabId);
   if (targetTab) targetTab.classList.add('active');
   if (event && event.currentTarget) event.currentTarget.classList.add('active');
 }
 
-// MENSAGENS NO CHAT
 function appendMessage(sender, text, type = 'user') {
-  const chatBox = document.getElementById('chat-box');
-  const msgDiv = document.createElement('div');
-  msgDiv.className = `message ${type}`;
-  msgDiv.innerHTML = `<strong>${sender}:</strong> ${text}`;
-  chatBox.appendChild(msgDiv);
-  chatBox.scrollTop = chatBox.scrollHeight;
+  const item = { sender: String(sender || 'Dake'), text: String(text || ''), type, createdAt: new Date().toISOString() };
+  chatHistory.push(item);
+  salvarLocal(STORAGE.history, chatHistory);
+  desenharMensagem(item);
 }
 
 function checkEnter(event) {
   if (event.key === 'Enter') {
+    event.preventDefault();
     enviarMensagem();
   }
 }
 
-// ENVIAR MENSAGEM (LIVRE PARA VOCÊ APLICAR A SUA TÉCNICA)
-function enviarMensagem() {
-  const input = document.getElementById('userInput');
-  const text = input.value.trim();
-  if (!text) return;
-
-  const nomeUsuario = document.getElementById('nomeInput').value.trim() || 'Usuário';
-  appendMessage(nomeUsuario, text, 'user');
-  input.value = '';
-
-  // Nenhuma resposta automática presa aqui. O campo está livre para a sua implementação!
+function gerarPromptSistema() {
+  const estilos = [];
+  if (document.getElementById('persCarinhosa')?.checked) estilos.push('carinhoso');
+  if (document.getElementById('persComediante')?.checked) estilos.push('bem-humorado');
+  if (document.getElementById('persLudica')?.checked) estilos.push('lúdico');
+  if (document.getElementById('persNormal')?.checked) estilos.push('inteligente e direto');
+  return [
+    'Você é o Dake, um assistente virtual criado por Davi.',
+    `Personalidades selecionadas: ${estilos.join(', ') || 'amigável'}.`,
+    'Seja respeitoso e evite palavrões.',
+    `Memória fixa e regras locais: ${caixinhaVermelhaText || 'nenhuma'}.`
+  ].join('\n');
 }
 
-// FUNÇÕES DE CONFIGURAÇÃO E PAINEL ADMIN
+function processarMensagem(textoUsuario, modoTamanho = 'normal', imagem = null) {
+  const texto = String(textoUsuario || '').trim();
+  const normalizado = normalizarTexto(texto);
+  const regra = normalizarTexto(caixinhaVermelhaText);
+  if (imagem) return 'Recebi a imagem, mas este projeto não tem um serviço de análise de imagem conectado.';
+  if (/(gere|faca|crie|quero) uma imagem/.test(normalizado)) {
+    if (regra.includes('nao gerar imagem')) return 'A geração de imagens está bloqueada pela regra da Caixinha Vermelha.';
+    return 'Pedido de imagem registrado. A geração de mídia não está conectada neste projeto; nenhuma API foi alterada.';
+  }
+  if (/(gere|faca|crie|quero) um video/.test(normalizado)) {
+    if (regra.includes('nao gerar video')) return 'A geração de vídeos está bloqueada pela regra da Caixinha Vermelha.';
+    return 'Pedido de vídeo registrado. A geração de mídia não está conectada neste projeto; nenhuma API foi alterada.';
+  }
+  if (normalizado.includes('sobre o dake') || normalizado === 'sobre') return obterTextoSobre();
+  if (/^(oi|ola|e ai|bom dia|boa tarde|boa noite)\b/.test(normalizado)) {
+    return `Oi, ${obterPerfil().nome}! Como posso ajudar?`;
+  }
+  if (normalizado.includes('personalidade') || normalizado.includes('regras')) {
+    return `Estas são as preferências ativas neste aparelho: ${gerarPromptSistema()}`;
+  }
+  const resumo = texto.length > 180 ? `${texto.slice(0, 177)}...` : texto;
+  const tamanho = modoTamanho === 'curta' ? 'Sua mensagem foi salva no histórico local.' : `Recebi sua mensagem: “${resumo}”. O histórico e as funções locais estão ativos, mas este projeto não está conectado a um serviço de respostas de IA.`;
+  return tamanho;
+}
+
+function enviarMensagem() {
+  if (enviandoMensagem) return;
+  const input = document.getElementById('userInput');
+  const texto = input ? input.value.trim() : '';
+  if (!texto) return;
+  const perfil = obterPerfil();
+  appendMessage(perfil.nome || 'Usuário', texto, 'user');
+  if (input) input.value = '';
+  enviandoMensagem = true;
+  window.setTimeout(() => {
+    appendMessage('Dake', processarMensagem(texto), 'bot');
+    enviandoMensagem = false;
+  }, 250);
+}
+
 function salvarConfiguracoes() {
-  console.log("Configurações salvas.");
+  const configuracoes = {
+    personalidade_carinhosa: Boolean(document.getElementById('persCarinhosa')?.checked),
+    personalidade_comediante: Boolean(document.getElementById('persComediante')?.checked),
+    personalidade_ludica: Boolean(document.getElementById('persLudica')?.checked),
+    personalidade_normal: Boolean(document.getElementById('persNormal')?.checked),
+    tema_cor: 'azul_pastel',
+    voz_ativada: true
+  };
+  salvarLocal(STORAGE.settings, configuracoes);
+  const status = document.getElementById('userStatus');
+  if (status) status.textContent = 'Preferências salvas neste aparelho.';
 }
 
 function atualizarIdentificacao() {
-  const nome = document.getElementById('nomeInput').value.trim();
-  if (nome) {
-    alert(`Perfil atualizado para ${nome}!`);
-  } else {
-    alert("Por favor, digite um nome válido.");
+  const nome = document.getElementById('nomeInput')?.value.trim() || '';
+  const email = document.getElementById('emailInput')?.value.trim() || '';
+  if (!nome) {
+    alert('Por favor, digite um nome válido.');
+    return;
   }
+  salvarLocal(STORAGE.profile, { nome, email });
+  const status = document.getElementById('userStatus');
+  if (status) status.textContent = `Perfil de ${nome} salvo neste aparelho.`;
 }
 
 function salvarCaixinhaVermelha() {
-  caixinhaVermelhaText = document.getElementById('caixinhaInput').value;
-  document.getElementById('caixinhaVermelhaDisplay').innerText = caixinhaVermelhaText || "Nenhuma trava ativa no momento.";
-  alert("Trava da Caixinha Vermelha salva com sucesso!");
+  if (!exigirAdmin()) return;
+  const novoTexto = document.getElementById('caixinhaInput')?.value || '';
+  atualizarCaixinhaVermelha(novoTexto);
+  alert('Regra salva neste aparelho.');
 }
 
 function limparCaixinhaVermelha() {
-  caixinhaVermelhaText = "";
-  document.getElementById('caixinhaInput').value = "";
-  document.getElementById('caixinhaVermelhaDisplay').innerHTML = "<i>Nenhuma trava ativa no momento.</i>";
+  if (!exigirAdmin()) return;
+  const input = document.getElementById('caixinhaInput');
+  if (input) input.value = '';
+  atualizarCaixinhaVermelha('');
+}
+
+function acionarPainelAdminInteligente(comandoAdmin) {
+  if (!ehAdminMestre()) return 'Acesso negado: perfil administrador necessário.';
+  atualizarCaixinhaVermelha(comandoAdmin);
+  return `Regra aplicada neste aparelho: “${comandoAdmin}”.`;
 }
 
 function enviarComandoAdmin() {
-  const comando = document.getElementById('comandoAdminInput').value;
-  if(comando) {
-    caixinhaVermelhaText = comando;
-    document.getElementById('caixinhaVermelhaDisplay').innerText = comando;
-    alert("Comando Mestre processado!");
+  if (!exigirAdmin()) return;
+  const input = document.getElementById('comandoAdminInput');
+  const comando = input ? input.value.trim() : '';
+  if (!comando) {
+    alert('Digite uma regra antes de processá-la.');
+    return;
   }
+  const resultado = acionarPainelAdminInteligente(comando);
+  const caixinhaInput = document.getElementById('caixinhaInput');
+  if (caixinhaInput) caixinhaInput.value = comando;
+  const aviso = document.getElementById('adminStatusAlert');
+  if (aviso) aviso.textContent = 'A regra vale neste aparelho; não foi publicada globalmente.';
+  alert(resultado);
 }
 
 function limparMemoriaLocal() {
-  document.getElementById('chat-box').innerHTML = "";
+  chatHistory = [];
+  localStorage.removeItem(STORAGE.history);
+  const chatBox = document.getElementById('chat-box');
+  if (chatBox) chatBox.replaceChildren();
 }
 
-function baixarAppAPK() {
-  alert("Para instalar na tela do celular: clique nos 3 pontos do navegador e escolha 'Adicionar à tela inicial'.");
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+
+async function baixarAppAPK() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    return;
+  }
+  alert('Para instalar, abra o menu do navegador e escolha “Adicionar à tela inicial” ou “Instalar app”, se essa opção estiver disponível.');
 }
 
-// FUNÇÕES MULTIPLAYER (FIREBASE)
-function criarSalaMultiplayer() {
-  const codigo = "DAKE" + Math.floor(Math.random() * 90 + 10);
-  currentSalaId = codigo;
-  document.getElementById('multiplayerStatus').innerText = `Status: Conectado na Sala ${codigo}`;
-  alert(`Sala criada com sucesso! Código: ${codigo}`);
+function obterJogadorAtual() {
+  let id = localStorage.getItem(STORAGE.playerId);
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `dake-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(STORAGE.playerId, id);
+  }
+  return { id, nome: obterPerfil().nome || 'Usuário' };
 }
 
-function entrarSalaMultiplayer() {
-  const codigo = document.getElementById('codigoSalaInput').value.trim();
-  if (codigo) {
+function atualizarStatusSala(texto) {
+  const status = document.getElementById('multiplayerStatus');
+  if (status) status.textContent = texto;
+}
+
+function acompanharSala(codigo) {
+  if (salaUnsubscribe) salaUnsubscribe();
+  const ref = db.collection('salas_multiplayer').doc(codigo);
+  salaUnsubscribe = ref.onSnapshot(snapshot => {
+    if (!snapshot.exists) {
+      currentSalaId = null;
+      salaUnsubscribe = null;
+      atualizarStatusSala('Status: A sala foi encerrada ou não existe mais.');
+      return;
+    }
+    const participantes = snapshot.data().participantes || [];
+    const nomes = participantes.map(p => p.nome).filter(Boolean).join(', ');
+    atualizarStatusSala(`Status: Conectado na Sala ${codigo} (${participantes.length}/10)${nomes ? ` — ${nomes}` : ''}`);
+  }, erro => {
+    atualizarStatusSala('Status: Não foi possível acompanhar a sala no Firebase.');
+    console.error('Erro ao acompanhar sala:', erro);
+  });
+}
+
+async function criarSalaMultiplayer() {
+  if (currentSalaId) {
+    alert(`Você já está na sala ${currentSalaId}.`);
+    return;
+  }
+  const jogador = obterJogadorAtual();
+  const codigo = `DAKE${Math.floor(1000 + Math.random() * 9000)}`;
+  const referencia = db.collection('salas_multiplayer').doc(codigo);
+  try {
+    await db.runTransaction(async transacao => {
+      const sala = await transacao.get(referencia);
+      if (sala.exists) throw new Error('Código de sala já utilizado. Tente novamente.');
+      transacao.set(referencia, {
+        codigo,
+        participantes: [jogador],
+        criadaEm: firebase.firestore.FieldValue.serverTimestamp(),
+        atualizadaEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
     currentSalaId = codigo;
-    document.getElementById('multiplayerStatus').innerText = `Status: Conectado na Sala ${codigo}`;
-    alert(`Você entrou na sala ${codigo}`);
-  } else {
-    alert("Por favor, digite um código de sala válido.");
+    acompanharSala(codigo);
+    alert(`Sala criada. Compartilhe o código ${codigo} com quem vai entrar.`);
+  } catch (erro) {
+    console.error('Erro ao criar sala:', erro);
+    alert(`Não foi possível criar a sala no Firebase: ${erro.message || 'verifique a conexão e as regras do Firestore.'}`);
   }
 }
 
-function sairMultiplayer() {
-  currentSalaId = null;
-  document.getElementById('multiplayerStatus').innerText = "Status: Fora de uma sala multiplayer.";
-  alert("Você saiu da sala.");
+async function entrarSalaMultiplayer() {
+  const input = document.getElementById('codigoSalaInput');
+  const codigo = input ? input.value.trim().toUpperCase() : '';
+  if (!codigo) {
+    alert('Digite um código de sala válido.');
+    return;
+  }
+  if (currentSalaId === codigo) return;
+  const jogador = obterJogadorAtual();
+  const referencia = db.collection('salas_multiplayer').doc(codigo);
+  try {
+    await db.runTransaction(async transacao => {
+      const sala = await transacao.get(referencia);
+      if (!sala.exists) throw new Error('Sala não encontrada. Confira o código.');
+      const participantes = sala.data().participantes || [];
+      if (participantes.some(p => p.id === jogador.id)) return;
+      if (participantes.length >= 10) throw new Error('A sala atingiu o limite de 10 participantes.');
+      transacao.update(referencia, {
+        participantes: [...participantes, jogador],
+        atualizadaEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+    currentSalaId = codigo;
+    acompanharSala(codigo);
+    if (input) input.value = '';
+  } catch (erro) {
+    console.error('Erro ao entrar na sala:', erro);
+    alert(`Não foi possível entrar na sala: ${erro.message || 'verifique a conexão e as regras do Firestore.'}`);
+  }
+}
+
+async function sairMultiplayer() {
+  if (!currentSalaId) {
+    atualizarStatusSala('Status: Fora de uma sala multiplayer.');
+    return;
+  }
+  const codigo = currentSalaId;
+  const jogador = obterJogadorAtual();
+  const referencia = db.collection('salas_multiplayer').doc(codigo);
+  try {
+    await db.runTransaction(async transacao => {
+      const sala = await transacao.get(referencia);
+      if (!sala.exists) return;
+      const participantes = (sala.data().participantes || []).filter(p => p.id !== jogador.id);
+      if (participantes.length === 0) transacao.delete(referencia);
+      else transacao.update(referencia, {
+        participantes,
+        atualizadaEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+  } catch (erro) {
+    console.error('Erro ao sair da sala:', erro);
+    alert(`Não foi possível atualizar a sala no Firebase: ${erro.message || 'verifique a conexão.'}`);
+  } finally {
+    if (salaUnsubscribe) salaUnsubscribe();
+    salaUnsubscribe = null;
+    currentSalaId = null;
+    atualizarStatusSala('Status: Fora de uma sala multiplayer.');
+  }
+}
+
+function enviarMensagemProativa() {
+  return 'E aí! O Dake apareceu aqui para saber se você quer criar um projeto novo hoje.';
+}
+
+function obterTextoSobre() {
+  return 'Sobre o Dake\n\nEsta IA foi pensada para companhia, diversão, conversa e ideias de projetos.\n\n— Criado por Davi.';
+}
+
+function inicializarApp() {
+  const perfil = carregarLocal(STORAGE.profile, {});
+  const nomeInput = document.getElementById('nomeInput');
+  const emailInput = document.getElementById('emailInput');
+  if (nomeInput && perfil.nome) nomeInput.value = perfil.nome;
+  if (emailInput && perfil.email) emailInput.value = perfil.email;
+  const configuracoes = carregarLocal(STORAGE.settings, null);
+  if (configuracoes) {
+    const chaves = {
+      persCarinhosa: 'personalidade_carinhosa',
+      persComediante: 'personalidade_comediante',
+      persLudica: 'personalidade_ludica',
+      persNormal: 'personalidade_normal'
+    };
+    Object.entries(chaves).forEach(([id, chave]) => {
+      const checkbox = document.getElementById(id);
+      if (checkbox) checkbox.checked = Boolean(configuracoes[chave]);
+    });
+  }
+  atualizarCaixinhaVermelha(caixinhaVermelhaText);
+  const salvo = Array.isArray(chatHistory) ? chatHistory : [];
+  chatHistory = salvo;
+  const chatBox = document.getElementById('chat-box');
+  if (chatBox) {
+    chatBox.replaceChildren();
+    chatHistory.forEach(desenharMensagem);
+  }
+  const aviso = document.getElementById('adminStatusAlert');
+  if (aviso) aviso.textContent = 'As regras do painel são armazenadas neste aparelho.';
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', inicializarApp, { once: true });
+} else {
+  inicializarApp();
 }
 </script>
 </body>
