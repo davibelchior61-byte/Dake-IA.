@@ -4,136 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dake-IA</title>
+<link rel="manifest" href="./manifest.webmanifest">
 <!-- Firebase Web SDK (v9 via CDN) -->
-  ​AQ.Ab8RN6Lc1FwMHwIzwpiw3t5JtgqmjF
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <style>
-* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-body { background-color: #1e1e2f; color: #fff; margin: 0; padding: 10px; display: flex; justify-content: center; }
-.app-container { width: 100%; max-width: 800px; background: #2b2b3d; border-radius: 12px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
-h1, h2, h3 { text-align: center; color: #4da6ff; margin-top: 0; }
-/* Navegação por Abas */
-.tabs { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 2px solid #3f3f5a; padding-bottom: 10px; overflow-x: auto; }
-.tab-btn { background: #3f3f5a; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
-.tab-btn.active { background: #4da6ff; font-weight: bold; }
-.tab-content { display: none; }
-.tab-content.active { display: block; }
-/* Interface de Chat */
-#chat-box { height: 350px; overflow-y: auto; background: #1e1e2f; padding: 15px; border-radius: 8px; border: 1px solid #3f3f5a; display: flex; flex-direction: column; gap: 10px; }
-.message { padding: 10px 14px; border-radius: 8px; max-width: 80%; line-height: 1.4; word-wrap: break-word; }
-.message.user { background: #4da6ff; color: #1e1e2f; align-self: flex-end; font-weight: 500; }
-.message.bot { background: #3f3f5a; color: #fff; align-self: flex-start; }
-/* Formulários e Controles */
-.input-group { display: flex; gap: 10px; margin-top: 10px; }
-input[type="text"], input[type="email"], textarea { flex: 1; padding: 10px; border-radius: 6px; border: 1px solid #3f3f5a; background: #1e1e2f; color: white; }
-button { background: #4da6ff; color: #1e1e2f; border: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; cursor: pointer; touch-action: manipulation; }
-button:hover { background: #3b82c6; }
-.btn-danger { background: #ff4d4d; color: white; }
-.btn-success { background: #28a745; color: white; }
-.btn-success:hover { background: #218838; }
-/* Painel Admin e Caixinha Vermelha */
-.caixinha-vermelha-card { background: #4a1515; border: 1px solid #ff4d4d; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
-.admin-panel { background: #2a3b4c; border: 1px solid #4da6ff; border-radius: 8px; padding: 15px; margin-top: 15px; }
-/* Personalidades */
-.checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; margin: 15px 0; background: #1e1e2f; padding: 12px; border-radius: 6px; }
-.checkbox-group label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
-/* Caixas Informativas */
-.info-box { background: #1e1e2f; padding: 15px; border-radius: 8px; line-height: 1.6; border-left: 4px solid #4da6ff; }
+:root{color-scheme:dark;--bg:#111318;--panel:#1a1c22;--line:#30333c;--text:#e8e9ed;--muted:#a3a7b2;--accent:#a8c7fa;--danger:#f2aaaa}*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}button{border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#172235;font-weight:650;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.08)}.btn-danger{background:#432b30;color:var(--danger)}.app-container{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr)}.sidebar{height:100vh;position:sticky;top:0;padding:24px 16px 18px;background:#17191f;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:12px;padding:0 8px}.brand-mark{width:38px;height:38px;border-radius:14px;background:linear-gradient(135deg,#c2d8ff,#8baef0);color:#19263a;display:grid;place-items:center;font-weight:800}.brand h1{font-size:17px;margin:0;color:var(--text)}.new-chat{width:100%;text-align:left;background:#262932;color:var(--text);border:1px solid #343741}.tabs{display:flex;flex-direction:column;gap:6px}.tab-btn{background:transparent;color:var(--muted);text-align:left;border-radius:12px;padding:12px 14px;font-weight:550}.tab-btn:hover,.tab-btn.active{background:#292c35;color:var(--text)}.sidebar-note{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.5;padding:12px}main{min-width:0;min-height:100vh;display:flex;flex-direction:column}.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 clamp(18px,4vw,56px);color:var(--muted);font-size:14px}.workspace{width:min(100%,1000px);margin:0 auto;padding:30px clamp(18px,4vw,56px) 34px;flex:1}.tab-content{display:none}.tab-content.active{display:block}.chat-layout{min-height:calc(100vh - 100px);display:flex;flex-direction:column}.welcome{text-align:center;margin:auto auto 24px;max-width:650px}.welcome h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:0 0 10px}.welcome p,#multiplayerTab>p{color:var(--muted)}.empty-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}.caixinha-vermelha-card{background:#2a2022;border:1px solid #57383d;color:#f4d8da;border-radius:16px;padding:13px 16px;margin-bottom:18px;font-size:13px}.caixinha-vermelha-card strong{display:block;margin-bottom:6px}#chat-box{height:min(48vh,520px);min-height:220px;overflow-y:auto;padding:14px 2px;display:flex;flex-direction:column;gap:14px}.message{padding:14px 17px;border-radius:18px;max-width:min(82%,680px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#30343d;border-bottom-right-radius:6px}.message.bot{align-self:flex-start;background:transparent;padding-left:4px}.message strong{color:var(--accent)}.input-group{display:flex;gap:10px;margin-top:12px;align-items:stretch}.composer{background:#202229;border:1px solid #393c45;border-radius:24px;padding:9px;align-items:center;margin-top:auto}.input-group input[type=text],.input-group input[type=email],textarea{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#202229;color:var(--text);outline:none}.composer input{border:0!important;background:transparent!important;padding:12px 14px!important}.composer button{min-width:88px}.chat-tools{display:flex;justify-content:space-between;align-items:center;margin:12px 2px;color:var(--muted);font-size:13px}.chat-tools button{font-size:12px;padding:9px 13px}h2,h3{letter-spacing:-.02em}h2{font-size:24px;margin:8px 0 18px}h3{font-size:17px;margin:20px 0 12px}.checkbox-group{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 30px;background:var(--panel);padding:16px;border:1px solid var(--line);border-radius:16px}.checkbox-group label{display:flex;align-items:center;gap:8px;cursor:pointer;background:#242730;padding:10px 13px;border-radius:12px}.info-box,.admin-panel{background:var(--panel);padding:18px;border-radius:16px;line-height:1.6;border:1px solid var(--line)}.admin-panel{border-color:#3d526f}.admin-panel textarea{width:100%;resize:vertical}.admin-panel .input-group button{white-space:nowrap}.info-box{border-left:3px solid var(--accent)}.profile-section{margin-top:30px}.profile-section .input-group{flex-wrap:wrap}.profile-section .input-group>*{flex:1 1 180px}
+@media(max-width:760px){.app-container{grid-template-columns:1fr}.sidebar{height:auto;position:sticky;z-index:5;top:0;padding:10px 12px 8px;border-right:0;border-bottom:1px solid var(--line);gap:10px}.brand{padding:0 4px}.brand-mark{width:32px;height:32px}.brand h1{font-size:15px}.new-chat,.sidebar-note{display:none}.tabs{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:1px}.tab-btn{flex:0 0 auto;padding:9px 12px;font-size:12px}.topbar{height:42px;padding:0 18px;font-size:12px}.workspace{padding:18px 16px 24px}.chat-layout{min-height:calc(100dvh - 150px)}.welcome{margin:30px auto 14px}.welcome h2{font-size:30px}#chat-box{height:44vh;min-height:180px}.message{max-width:92%}.input-group{flex-wrap:wrap}.composer{flex-wrap:nowrap}.chat-tools{gap:10px}.admin-panel .input-group{flex-wrap:wrap}.admin-panel .input-group button{flex:1 1 100%}}
 </style>
 </head>
-<body>
-<div class="app-container">
-<h1>Dake-IA 🤖</h1>
-<!-- Abas de Navegação -->
-<div class="tabs">
-<button class="tab-btn active" onclick="switchTab('chatTab', event)">Chat</button>
-<button class="tab-btn" onclick="switchTab('configTab', event)">Personalidades & Regras</button>
-<button class="tab-btn" onclick="switchTab('multiplayerTab', event)">Multiplayer</button>
-<button class="tab-btn" onclick="switchTab('adminTab', event)">Painel Admin Mestre</button>
-<button class="tab-btn" onclick="switchTab('sobreTab', event)">Sobre o Dake</button>
-</div>
-<!-- ABA 1: CHAT -->
-<div id="chatTab" class="tab-content active">
-<div class="caixinha-vermelha-card">
-<strong>🔴 Caixinha Vermelha (Memória Fixa & Travas Global):</strong>
-<div id="caixinhaVermelhaDisplay"><i>Nenhuma trava ativa no momento.</i></div>
-</div>
-<!-- Botão de Instalar / Baixar App -->
-<div style="margin-bottom: 12px; text-align: center;">
-<button class="btn-success" onclick="baixarAppAPK()" style="width: 100%; padding: 12px; font-size: 1em;">
-📱 Baixar / Instalar App na Tela
-</button>
-</div>
-<div id="chat-box"></div>
-<div class="input-group">
-<input type="text" id="userInput" placeholder="Digite sua mensagem aqui..." onkeydown="checkEnter(event)">
-<button onclick="enviarMensagem()">Enviar</button>
-</div>
-<div style="margin-top: 10px; display: flex; justify-content: space-between;">
-<button class="btn-danger" onclick="limparMemoriaLocal()">Limpar Histórico Local</button>
-<span id="userStatus" style="font-size: 0.9em; color: #aaa;"></span>
-</div>
-</div>
-<!-- ABA 2: CONFIGURAÇÕES E PERSONALIDADE -->
-<div id="configTab" class="tab-content">
-<h2>Personalidades Ativas</h2>
-<div class="checkbox-group">
-<label><input type="checkbox" id="persCarinhosa" checked onchange="salvarConfiguracoes()"> Carinhosa</label>
-<label><input type="checkbox" id="persComediante" checked onchange="salvarConfiguracoes()"> Comediante & Humor</label>
-<label><input type="checkbox" id="persLudica" checked onchange="salvarConfiguracoes()"> Lúdica</label>
-<label><input type="checkbox" id="persNormal" checked onchange="salvarConfiguracoes()"> Inteligente & Normal</label>
-</div>
-<h2>Identificação do Usuário</h2>
-<div class="input-group">
-<input type="email" id="emailInput" placeholder="Seu e-mail" value="">
-<input type="text" id="nomeInput" placeholder="Digite seu nome..." value="">
-<button onclick="atualizarIdentificacao()">Salvar Perfil</button>
-</div>
-</div>
-<!-- ABA 3: MULTIPLAYER -->
-<div id="multiplayerTab" class="tab-content">
-<h2>Modo Multiplayer Online (Firebase)</h2>
-<p>Conecte-se com amigos em tempo real na mesma sala usando a internet.</p>
-<div id="multiplayerStatus" class="info-box">Status: Fora de uma sala multiplayer.</div>
-<div class="input-group" style="margin-top: 15px;">
-<button onclick="criarSalaMultiplayer()">Criar Nova Sala</button>
-</div>
-<div class="input-group" style="margin-top: 10px;">
-<input type="text" id="codigoSalaInput" placeholder="Código da sala (ex: DAKE12)">
-<button onclick="entrarSalaMultiplayer()">Entrar em Sala</button>
-</div>
-<button class="btn-danger" style="margin-top: 15px;" onclick="sairMultiplayer()">Sair da Sala</button>
-</div>
-<!-- ABA 4: PAINEL ADMIN MESTRE -->
-<div id="adminTab" class="tab-content">
-<h2>Painel Admin Mestre</h2>
-<div class="admin-panel">
-<p><strong>Acesso exclusivo para gerenciamento</strong></p>
-<div id="adminStatusAlert"></div>
-<h3>Atualizar Caixinha Vermelha (Travas & Memória Fixa)</h3>
-<textarea id="caixinhaInput" rows="3" placeholder="Ex: Não gerar imagem, Não gerar vídeo..."></textarea>
-<div class="input-group" style="margin-top: 10px;">
-<button onclick="salvarCaixinhaVermelha()">Aplicar Regra/Trava</button>
-<button class="btn-danger" onclick="limparCaixinhaVermelha()">Limpar Trava</button>
-</div>
-<h3 style="margin-top: 20px;">Comando Inteligente Global</h3>
-<div class="input-group">
-<input type="text" id="comandoAdminInput" placeholder="Digite uma regra em linguagem natural...">
-<button onclick="enviarComandoAdmin()">Processar Regra Mestre</button>
-</div>
-</div>
-</div>
-<!-- ABA 5: SOBRE O DAKE -->
-<div id="sobreTab" class="tab-content">
-<h2>Sobre o Dake</h2>
-<div class="info-box">
-<p>"Esta IA não foi feita para usar para trabalho; foi feita para companhia, diversão, conversar, perguntar, ideias de projetos, mas também pode ser usada para trabalho."</p>
-<p style="text-align: right; font-weight: bold;">— Projeto Dake-IA.</p>
-</div>
-</div>
-</div>
+<body><div class="app-container"><aside class="sidebar"><div class="brand"><div class="brand-mark">D</div><h1>Dake-IA</h1></div><nav class="tabs" aria-label="Navegação principal"><button class="tab-btn active" onclick="switchTab('chatTab', event)">◉ &nbsp; Chat</button><button class="tab-btn" onclick="switchTab('configTab', event)">✳ &nbsp; Personalidades & Regras</button><button class="tab-btn" onclick="switchTab('multiplayerTab', event)">◎ &nbsp; Multiplayer</button><button class="tab-btn" onclick="switchTab('adminTab', event)">⚙ &nbsp; Painel Admin Mestre</button><button class="tab-btn" onclick="switchTab('sobreTab', event)">ⓘ &nbsp; Sobre o Dake</button></nav><div class="sidebar-note">Seu histórico e preferências permanecem salvos neste aparelho.</div></aside><main><div class="topbar">Dake-IA <span style="margin:0 9px">/</span> Chat</div><div class="workspace"><div id="chatTab" class="tab-content active"><div class="chat-layout"><div class="welcome"><div class="empty-title">Seu espaço de conversa</div><h2>Olá! Como posso ajudar?</h2><p>Converse, explore ideias ou comece algo novo com o Dake.</p></div><div class="caixinha-vermelha-card"><strong>🔴 Caixinha Vermelha · Memória fixa e travas</strong><div id="caixinhaVermelhaDisplay"><i>Nenhuma trava ativa no momento.</i></div></div><div id="chat-box"></div><div class="input-group composer"><input type="text" id="userInput" placeholder="Escreva sua mensagem para o Dake…" onkeydown="checkEnter(event)"><button onclick="enviarMensagem()">Enviar&nbsp; ↑</button></div><div class="chat-tools"><button class="btn-danger" onclick="limparMemoriaLocal()">Limpar histórico local</button><span id="userStatus"></span></div></div></div><div id="configTab" class="tab-content"><h2>Personalidades ativas</h2><p style="color:var(--muted)">Escolha o tom e o estilo das conversas.</p><div class="checkbox-group"><label><input type="checkbox" id="persCarinhosa" checked onchange="salvarConfiguracoes()"> Carinhosa</label><label><input type="checkbox" id="persComediante" checked onchange="salvarConfiguracoes()"> Comediante & Humor</label><label><input type="checkbox" id="persLudica" checked onchange="salvarConfiguracoes()"> Lúdica</label><label><input type="checkbox" id="persNormal" checked onchange="salvarConfiguracoes()"> Inteligente & Normal</label></div><div class="profile-section"><h2>Seu perfil</h2><p style="color:var(--muted)">Personalize como o Dake se dirige a você.</p><div class="input-group"><input type="email" id="emailInput" placeholder="Seu e-mail" value=""><input type="text" id="nomeInput" placeholder="Digite seu nome…" value=""><button onclick="atualizarIdentificacao()">Salvar perfil</button></div></div></div><div id="multiplayerTab" class="tab-content"><h2>Multiplayer</h2><p>Conecte-se com amigos em tempo real na mesma sala usando a internet.</p><div id="multiplayerStatus" class="info-box">Status: Fora de uma sala multiplayer.</div><div class="input-group"><button onclick="criarSalaMultiplayer()">Criar nova sala</button></div><div class="input-group"><input type="text" id="codigoSalaInput" placeholder="Código da sala (ex: DAKE12)"><button onclick="entrarSalaMultiplayer()">Entrar em sala</button></div><button class="btn-danger" style="margin-top:15px" onclick="sairMultiplayer()">Sair da sala</button></div><div id="adminTab" class="tab-content"><h2>Painel Admin Mestre</h2><div class="admin-panel"><p><strong>Acesso exclusivo para gerenciamento</strong></p><div id="adminStatusAlert"></div><h3>Atualizar Caixinha Vermelha</h3><textarea id="caixinhaInput" rows="3" placeholder="Ex: Não gerar imagem, Não gerar vídeo…"></textarea><div class="input-group"><button onclick="salvarCaixinhaVermelha()">Aplicar regra/trava</button><button class="btn-danger" onclick="limparCaixinhaVermelha()">Limpar trava</button></div><h3>Comando Inteligente Global</h3><div class="input-group"><input type="text" id="comandoAdminInput" placeholder="Digite uma regra em linguagem natural…"><button onclick="enviarComandoAdmin()">Processar regra mestre</button></div></div></div><div id="sobreTab" class="tab-content"><h2>Sobre o Dake</h2><div class="info-box"><p>“Esta IA não foi feita para usar para trabalho; foi feita para companhia, diversão, conversar, perguntar, ideias de projetos, mas também pode ser usada para trabalho.”</p><p style="text-align:right;font-weight:bold">— Projeto Dake-IA.</p></div></div></div></main></div>
 <script>
 // 1. CONFIGURAÇÃO DO FIREBASE WEB SDK
 const firebaseConfig = {
@@ -158,10 +39,10 @@ const STORAGE = {
 };
 const EMAIL_ADMIN_MESTRE = 'davibelchior61@gmail.com';
 let chatHistory = carregarLocal(STORAGE.history, []);
+window.dakeGetChatHistory = () => chatHistory;
 let caixinhaVermelhaText = carregarLocal(STORAGE.redBox, '');
 let currentSalaId = null;
 let salaUnsubscribe = null;
-let deferredInstallPrompt = null;
 let enviandoMensagem = false;
 
 function carregarLocal(chave, padrao) {
@@ -265,32 +146,15 @@ function gerarPromptSistema() {
   ].join('\n');
 }
 
+// Normalização de entrada; respostas conversacionais são exclusivamente do Gemini.
 function processarMensagem(textoUsuario, modoTamanho = 'normal', imagem = null) {
+  if (imagem) throw new Error('Este chat aceita mensagens de texto; análise de imagem não está habilitada.');
   const texto = String(textoUsuario || '').trim();
-  const normalizado = normalizarTexto(texto);
-  const regra = normalizarTexto(caixinhaVermelhaText);
-  if (imagem) return 'Recebi a imagem, mas este projeto não tem um serviço de análise de imagem conectado.';
-  if (/(gere|faca|crie|quero) uma imagem/.test(normalizado)) {
-    if (regra.includes('nao gerar imagem')) return 'A geração de imagens está bloqueada pela regra da Caixinha Vermelha.';
-    return 'Pedido de imagem registrado. A geração de mídia não está conectada neste projeto; nenhuma API foi alterada.';
-  }
-  if (/(gere|faca|crie|quero) um video/.test(normalizado)) {
-    if (regra.includes('nao gerar video')) return 'A geração de vídeos está bloqueada pela regra da Caixinha Vermelha.';
-    return 'Pedido de vídeo registrado. A geração de mídia não está conectada neste projeto; nenhuma API foi alterada.';
-  }
-  if (normalizado.includes('sobre o dake') || normalizado === 'sobre') return obterTextoSobre();
-  if (/^(oi|ola|e ai|bom dia|boa tarde|boa noite)\b/.test(normalizado)) {
-    return `Oi, ${obterPerfil().nome}! Como posso ajudar?`;
-  }
-  if (normalizado.includes('personalidade') || normalizado.includes('regras')) {
-    return `Estas são as preferências ativas neste aparelho: ${gerarPromptSistema()}`;
-  }
-  const resumo = texto.length > 180 ? `${texto.slice(0, 177)}...` : texto;
-  const tamanho = modoTamanho === 'curta' ? 'Sua mensagem foi salva no histórico local.' : `Recebi sua mensagem: “${resumo}”. O histórico e as funções locais estão ativos, mas este projeto não está conectado a um serviço de respostas de IA.`;
-  return tamanho;
+  if (!texto) throw new Error('Digite uma mensagem.');
+  return texto;
 }
 
-function enviarMensagem() {
+async function enviarMensagem() {
   if (enviandoMensagem) return;
   const input = document.getElementById('userInput');
   const texto = input ? input.value.trim() : '';
@@ -299,10 +163,19 @@ function enviarMensagem() {
   appendMessage(perfil.nome || 'Usuário', texto, 'user');
   if (input) input.value = '';
   enviandoMensagem = true;
-  window.setTimeout(() => {
-    appendMessage('Dake', processarMensagem(texto), 'bot');
+  const status = document.getElementById('userStatus');
+  if (status) status.textContent = 'Dake está pensando…';
+  try {
+    const resposta = await window.dakeEnviarParaGemini(processarMensagem(texto));
+    if (!resposta) throw new Error('O modelo retornou uma resposta vazia.');
+    appendMessage('Dake', resposta, 'bot');
+    if (status) status.textContent = '';
+  } catch (erro) {
+    console.error('Falha na chamada Firebase AI Logic:', erro);
+    if (status) status.textContent = `Erro ao obter resposta do Gemini: ${erro?.message || 'falha de conexão ou configuração.'}`;
+  } finally {
     enviandoMensagem = false;
-  }, 250);
+  }
 }
 
 function salvarConfiguracoes() {
@@ -372,21 +245,6 @@ function limparMemoriaLocal() {
   localStorage.removeItem(STORAGE.history);
   const chatBox = document.getElementById('chat-box');
   if (chatBox) chatBox.replaceChildren();
-}
-
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  deferredInstallPrompt = event;
-});
-
-async function baixarAppAPK() {
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    return;
-  }
-  alert('Para instalar, abra o menu do navegador e escolha “Adicionar à tela inicial” ou “Instalar app”, se essa opção estiver disponível.');
 }
 
 function obterJogadorAtual() {
@@ -555,6 +413,56 @@ if (document.readyState === 'loading') {
 } else {
   inicializarApp();
 }
+</script>
+<script type="module">
+  // App modular próprio para IA; o Firebase compat/Firestore existente permanece inalterado.
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+  import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js';
+  import { getAI, getGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js';
+
+  const configIA = {
+    apiKey: 'AIzaSyBPDUvbjozLwRVeVHmynVByaRYuXowrfIQ',
+    authDomain: 'dake-ia-f4551.firebaseapp.com',
+    projectId: 'dake-ia-f4551',
+    storageBucket: 'dake-ia-f4551.firebasestorage.app',
+    messagingSenderId: '999242646541',
+    appId: '1:999242646541:web:53eef35049bcd841488144'
+  };
+  const appIA = initializeApp(configIA, 'dake-ai-logic');
+
+  initializeAppCheck(appIA, {
+    provider: new ReCaptchaEnterpriseProvider('6Ld7V0guAAAAAMxSoItT6x8Oqua92ZhkNH-TCvF8'),
+    isTokenAutoRefreshEnabled: true
+  });
+
+  const ai = getAI(appIA, { backend: new GoogleAIBackend() });
+
+  window.dakeEnviarParaGemini = async function(textoAtual) {
+    const perfil = typeof obterPerfil === 'function' ? obterPerfil() : { nome: 'Usuário' };
+    const instrucao = `${gerarPromptSistema()}
+Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentido. Mantenha as regras e a personalidade acima.`;
+    // O histórico legado é convertido para Content válido; erros/status não são persistidos.
+    const historico = (typeof window.dakeGetChatHistory === 'function' ? window.dakeGetChatHistory() : [])
+      .filter(item => item && (item.type === 'user' || item.type === 'bot') && typeof item.text === 'string' && item.text.trim())
+      .slice(0, -1)
+      .map(item => ({ role: item.type === 'user' ? 'user' : 'model', parts: [{ text: item.text }] }));
+    // Preserva o histórico local e normaliza mensagens consecutivas de tentativas anteriores.
+    const turnos = [];
+    for (const item of historico) {
+      if (!turnos.length && item.role !== 'user') continue;
+      const anterior = turnos[turnos.length - 1];
+      if (anterior && anterior.role === item.role) anterior.parts[0].text += '\n' + item.parts[0].text;
+      else turnos.push(item);
+    }
+    let mensagem = textoAtual;
+    if (turnos.length && turnos[turnos.length - 1].role === 'user') {
+      mensagem = turnos.pop().parts[0].text + '\n' + mensagem;
+    }
+    const modeloIA = getGenerativeModel(ai, { model: 'gemini-3.5-flash-lite', systemInstruction: instrucao });
+    const chat = modeloIA.startChat({ history: turnos });
+    const result = await chat.sendMessage(mensagem);
+    return result.response.text();
+  };
 </script>
 </body>
 </html>
