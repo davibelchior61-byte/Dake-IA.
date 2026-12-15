@@ -4,17 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dake-IA</title>
+<meta name="theme-color" content="#8e9f8a">
 <link rel="manifest" href="./manifest.webmanifest">
 <!-- Firebase Web SDK (v9 via CDN) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#111318;--panel:#1a1c22;--line:#30333c;--text:#e8e9ed;--muted:#a3a7b2;--accent:#a8c7fa;--danger:#f2aaaa}*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}button{border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#172235;font-weight:650;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.08)}.btn-danger{background:#432b30;color:var(--danger)}.app-container{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr)}.sidebar{height:100vh;position:sticky;top:0;padding:24px 16px 18px;background:#17191f;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:12px;padding:0 8px}.brand-mark{width:38px;height:38px;border-radius:14px;background:linear-gradient(135deg,#c2d8ff,#8baef0);color:#19263a;display:grid;place-items:center;font-weight:800}.brand h1{font-size:17px;margin:0;color:var(--text)}.new-chat{width:100%;text-align:left;background:#262932;color:var(--text);border:1px solid #343741}.tabs{display:flex;flex-direction:column;gap:6px}.tab-btn{background:transparent;color:var(--muted);text-align:left;border-radius:12px;padding:12px 14px;font-weight:550}.tab-btn:hover,.tab-btn.active{background:#292c35;color:var(--text)}.sidebar-note{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.5;padding:12px}main{min-width:0;min-height:100vh;display:flex;flex-direction:column}.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 clamp(18px,4vw,56px);color:var(--muted);font-size:14px}.workspace{width:min(100%,1000px);margin:0 auto;padding:30px clamp(18px,4vw,56px) 34px;flex:1}.tab-content{display:none}.tab-content.active{display:block}.chat-layout{min-height:calc(100vh - 100px);display:flex;flex-direction:column}.welcome{text-align:center;margin:auto auto 24px;max-width:650px}.welcome h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:0 0 10px}.welcome p,#multiplayerTab>p{color:var(--muted)}.empty-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}.caixinha-vermelha-card{background:#2a2022;border:1px solid #57383d;color:#f4d8da;border-radius:16px;padding:13px 16px;margin-bottom:18px;font-size:13px}.caixinha-vermelha-card strong{display:block;margin-bottom:6px}#chat-box{height:min(48vh,520px);min-height:220px;overflow-y:auto;padding:14px 2px;display:flex;flex-direction:column;gap:14px}.message{padding:14px 17px;border-radius:18px;max-width:min(82%,680px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#30343d;border-bottom-right-radius:6px}.message.bot{align-self:flex-start;background:transparent;padding-left:4px}.message strong{color:var(--accent)}.input-group{display:flex;gap:10px;margin-top:12px;align-items:stretch}.composer{background:#202229;border:1px solid #393c45;border-radius:24px;padding:9px;align-items:center;margin-top:auto}.input-group input[type=text],.input-group input[type=email],textarea{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#202229;color:var(--text);outline:none}.composer input{border:0!important;background:transparent!important;padding:12px 14px!important}.composer button{min-width:88px}.chat-tools{display:flex;justify-content:space-between;align-items:center;margin:12px 2px;color:var(--muted);font-size:13px}.chat-tools button{font-size:12px;padding:9px 13px}h2,h3{letter-spacing:-.02em}h2{font-size:24px;margin:8px 0 18px}h3{font-size:17px;margin:20px 0 12px}.checkbox-group{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 30px;background:var(--panel);padding:16px;border:1px solid var(--line);border-radius:16px}.checkbox-group label{display:flex;align-items:center;gap:8px;cursor:pointer;background:#242730;padding:10px 13px;border-radius:12px}.info-box,.admin-panel{background:var(--panel);padding:18px;border-radius:16px;line-height:1.6;border:1px solid var(--line)}.admin-panel{border-color:#3d526f}.admin-panel textarea{width:100%;resize:vertical}.admin-panel .input-group button{white-space:nowrap}.info-box{border-left:3px solid var(--accent)}.profile-section{margin-top:30px}.profile-section .input-group{flex-wrap:wrap}.profile-section .input-group>*{flex:1 1 180px}
-@media(max-width:760px){.app-container{grid-template-columns:1fr}.sidebar{height:auto;position:sticky;z-index:5;top:0;padding:10px 12px 8px;border-right:0;border-bottom:1px solid var(--line);gap:10px}.brand{padding:0 4px}.brand-mark{width:32px;height:32px}.brand h1{font-size:15px}.new-chat,.sidebar-note{display:none}.tabs{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:1px}.tab-btn{flex:0 0 auto;padding:9px 12px;font-size:12px}.topbar{height:42px;padding:0 18px;font-size:12px}.workspace{padding:18px 16px 24px}.chat-layout{min-height:calc(100dvh - 150px)}.welcome{margin:30px auto 14px}.welcome h2{font-size:30px}#chat-box{height:44vh;min-height:180px}.message{max-width:92%}.input-group{flex-wrap:wrap}.composer{flex-wrap:nowrap}.chat-tools{gap:10px}.admin-panel .input-group{flex-wrap:wrap}.admin-panel .input-group button{flex:1 1 100%}}
+:root{color-scheme:dark;--bg:#111318;--panel:#1a1c22;--line:#30333c;--text:#e8e9ed;--muted:#a3a7b2;--accent:#a8c7fa;--danger:#f2aaaa}*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}button{border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:#172235;font-weight:650;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.08)}.btn-danger{background:#432b30;color:var(--danger)}.app-container{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr)}.sidebar{height:100vh;position:sticky;top:0;padding:24px 16px 18px;background:#17191f;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:12px;padding:0 8px}.brand-mark{width:38px;height:38px;border-radius:14px;background:linear-gradient(135deg,#c2d8ff,#8baef0);color:#19263a;display:grid;place-items:center;font-weight:800}.brand h1{font-size:17px;margin:0;color:var(--text)}.new-chat{width:100%;text-align:left;background:#262932;color:var(--text);border:1px solid #343741}.tabs{display:flex;flex-direction:column;gap:6px}.chat-list{display:flex;flex-direction:column;gap:5px;max-height:28vh;overflow:auto}.chat-list button{width:100%;text-align:left;background:#202229;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-list button.active{border-color:var(--accent);background:#292c35}.chat-list-title{color:var(--muted);font-size:12px;padding:0 8px}.chat-menu{position:fixed;z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 28px #0009}.chat-menu[hidden]{display:none}.chat-menu button{display:block;width:100%;border-radius:8px;background:transparent;color:var(--text);text-align:left}.chat-menu button:hover{background:#292c35}.tab-btn{background:transparent;color:var(--muted);text-align:left;border-radius:12px;padding:12px 14px;font-weight:550}.tab-btn:hover,.tab-btn.active{background:#292c35;color:var(--text)}.sidebar-note{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.5;padding:12px}main{min-width:0;min-height:100vh;display:flex;flex-direction:column}.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 clamp(18px,4vw,56px);color:var(--muted);font-size:14px}.workspace{width:min(100%,1000px);margin:0 auto;padding:30px clamp(18px,4vw,56px) 34px;flex:1}.tab-content{display:none}.tab-content.active{display:block}#adminTab,button[onclick*="adminTab"],.caixinha-vermelha-card{display:none!important}.chat-layout{min-height:calc(100vh - 100px);display:flex;flex-direction:column}.welcome{text-align:center;margin:auto auto 24px;max-width:650px}.welcome h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:0 0 10px}.welcome p,#multiplayerTab>p{color:var(--muted)}.empty-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}.caixinha-vermelha-card{background:#2a2022;border:1px solid #57383d;color:#f4d8da;border-radius:16px;padding:13px 16px;margin-bottom:18px;font-size:13px}.caixinha-vermelha-card strong{display:block;margin-bottom:6px}#chat-box{height:min(48vh,520px);min-height:220px;overflow-y:auto;padding:14px 2px;display:flex;flex-direction:column;gap:14px}.message{padding:14px 17px;border-radius:18px;max-width:min(82%,680px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#30343d;border-bottom-right-radius:6px}.message.bot{align-self:flex-start;background:transparent;padding-left:4px}.message strong{color:var(--accent)}.input-group{display:flex;gap:10px;margin-top:12px;align-items:stretch}.composer{background:#202229;border:1px solid #393c45;border-radius:24px;padding:9px;align-items:center;margin-top:auto}.input-group input[type=text],.input-group input[type=email],textarea{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#202229;color:var(--text);outline:none}.composer input{border:0!important;background:transparent!important;padding:12px 14px!important}.composer button{min-width:88px}.chat-tools{display:flex;justify-content:space-between;align-items:center;margin:12px 2px;color:var(--muted);font-size:13px}.chat-tools button{font-size:12px;padding:9px 13px}h2,h3{letter-spacing:-.02em}h2{font-size:24px;margin:8px 0 18px}h3{font-size:17px;margin:20px 0 12px}.checkbox-group{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 30px;background:var(--panel);padding:16px;border:1px solid var(--line);border-radius:16px}.checkbox-group label{display:flex;align-items:center;gap:8px;cursor:pointer;background:#242730;padding:10px 13px;border-radius:12px}.info-box,.admin-panel{background:var(--panel);padding:18px;border-radius:16px;line-height:1.6;border:1px solid var(--line)}.admin-panel{border-color:#3d526f}.admin-panel textarea{width:100%;resize:vertical}.admin-panel .input-group button{white-space:nowrap}.info-box{border-left:3px solid var(--accent)}.profile-section{margin-top:30px}.profile-section .input-group{flex-wrap:wrap}.profile-section .input-group>*{flex:1 1 180px}
+#entryGate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(12,13,17,.96)}#entryGate[hidden]{display:none}.gate-card{width:min(100%,420px);padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 70px #0009}.gate-card h2{margin:0 0 10px}.gate-card p{color:var(--muted);line-height:1.5}.gate-actions{display:grid;gap:12px;margin-top:22px}.gate-actions button{width:100%;min-height:48px}.gate-actions .guest-action{background:#262932;color:var(--text);border:1px solid #343741}
+@media(max-width:760px){.app-container{grid-template-columns:1fr}.sidebar{height:auto;position:sticky;z-index:5;top:0;padding:10px 12px 8px;border-right:0;border-bottom:1px solid var(--line);gap:10px}.brand{padding:0 4px}.brand-mark{width:32px;height:32px}.brand h1{font-size:15px}.new-chat{display:none}.sidebar .new-chat{display:block}.chat-list{max-height:15vh}.sidebar-note{display:flex;flex-direction:column;gap:8px;margin:0;padding:4px 2px;font-size:11px}.sidebar-note button{padding:8px 10px;font-size:12px}.tabs{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:1px}.tab-btn{flex:0 0 auto;padding:9px 12px;font-size:12px}.topbar{height:42px;padding:0 18px;font-size:12px}.workspace{padding:18px 16px 24px}.chat-layout{min-height:calc(100dvh - 150px)}.welcome{margin:30px auto 14px}.welcome h2{font-size:30px}#chat-box{height:44vh;min-height:180px}.message{max-width:92%}.input-group{flex-wrap:wrap}.composer{flex-wrap:nowrap}.chat-tools{gap:10px}.admin-panel .input-group{flex-wrap:wrap}.admin-panel .input-group button{flex:1 1 100%}}
+
+.audio-controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 2px}.audio-controls button:disabled{opacity:.55;cursor:not-allowed}.message-audio{display:block;margin-top:9px;padding:7px 11px;font-size:12px;background:#292c35;color:var(--text)}.memory-fields{display:grid;gap:14px;max-width:760px}.memory-fields label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}.memory-fields textarea{display:block;width:100%;min-height:96px;resize:vertical}.memory-help{color:var(--muted);line-height:1.55;max-width:760px}.memory-save{margin-top:12px}
+
+/* Paleta aprovada: bege, cinza, branco e verde-sálvia. */
+:root{color-scheme:light;--bg:#f5f2ed;--panel:#fffdf9;--line:#e4ddd3;--text:#302e2a;--muted:#79736c;--accent:#8e9f8a;--danger:#a45f58}
+body{background:var(--bg);color:var(--text)}button{background:#a2b09d;color:#263126}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #91a58c;outline-offset:2px}
+.btn-danger{background:#f1e3df;color:#8f514a}.sidebar{background:#eeeae3;border-color:var(--line)}
+.brand-mark{background:linear-gradient(135deg,#d8dfd2,#a8b7a3);color:#344034}
+.new-chat{background:#fffdf9;color:var(--text);border-color:var(--line)}
+.chat-list button{background:#f7f4ef;color:var(--text);border-color:var(--line)}
+.chat-list button.active,.tab-btn:hover,.tab-btn.active{background:#e2e8de;color:#334033;border-color:#b9c5b4}
+.chat-menu{background:#fffdf9;border-color:var(--line);box-shadow:0 10px 30px #4c45371f}.chat-menu button{color:var(--text)}.chat-menu button:hover{background:#f1eee8}
+.topbar{border-color:var(--line);color:var(--muted)}.empty-title{color:#77736d}
+.message.user{background:#e8e1d7;color:var(--text)}.message strong{color:#596c57}
+.composer{background:#fffdf9;border-color:#ddd6cc;box-shadow:0 8px 22px #554b3d0d}
+.input-group input[type=text],.input-group input[type=email],textarea{background:#fffdf9;color:var(--text);border-color:#dcd5cb}.composer input{background:transparent!important}
+input::placeholder,textarea::placeholder{color:#918a81;opacity:1}.checkbox-group{background:#fffdf9;border-color:var(--line)}.checkbox-group label{background:#f3f0ea}
+.info-box{background:#fffdf9;border-color:var(--line);border-left-color:var(--accent)}.sidebar-note{color:var(--muted)}
+#entryGate{background:rgba(245,242,237,.96)}.gate-card{background:#fffdf9;border-color:#e2dbd1;box-shadow:0 20px 70px #544a3b1f}.gate-card p{color:var(--muted)}
+.gate-actions .guest-action{background:#f3f0ea;color:var(--text);border-color:var(--line)}
+.audio-controls button,.message-audio{background:#ebe8e1;color:#42433d}.chat-tools{color:var(--muted)}a{color:#526a50}
+@media(max-width:760px){.sidebar{background:#f1ede7}.topbar{background:#f5f2ed}}
+
 </style>
 </head>
-<body><div class="app-container"><aside class="sidebar"><div class="brand"><div class="brand-mark">D</div><h1>Dake-IA</h1></div><nav class="tabs" aria-label="Navegação principal"><button class="tab-btn active" onclick="switchTab('chatTab', event)">◉ &nbsp; Chat</button><button class="tab-btn" onclick="switchTab('configTab', event)">✳ &nbsp; Personalidades & Regras</button><button class="tab-btn" onclick="switchTab('multiplayerTab', event)">◎ &nbsp; Multiplayer</button><button class="tab-btn" onclick="switchTab('adminTab', event)">⚙ &nbsp; Painel Admin Mestre</button><button class="tab-btn" onclick="switchTab('sobreTab', event)">ⓘ &nbsp; Sobre o Dake</button></nav><div class="sidebar-note">Seu histórico e preferências permanecem salvos neste aparelho.</div></aside><main><div class="topbar">Dake-IA <span style="margin:0 9px">/</span> Chat</div><div class="workspace"><div id="chatTab" class="tab-content active"><div class="chat-layout"><div class="welcome"><div class="empty-title">Seu espaço de conversa</div><h2>Olá! Como posso ajudar?</h2><p>Converse, explore ideias ou comece algo novo com o Dake.</p></div><div class="caixinha-vermelha-card"><strong>🔴 Caixinha Vermelha · Memória fixa e travas</strong><div id="caixinhaVermelhaDisplay"><i>Nenhuma trava ativa no momento.</i></div></div><div id="chat-box"></div><div class="input-group composer"><input type="text" id="userInput" placeholder="Escreva sua mensagem para o Dake…" onkeydown="checkEnter(event)"><button onclick="enviarMensagem()">Enviar&nbsp; ↑</button></div><div class="chat-tools"><button class="btn-danger" onclick="limparMemoriaLocal()">Limpar histórico local</button><span id="userStatus"></span></div></div></div><div id="configTab" class="tab-content"><h2>Personalidades ativas</h2><p style="color:var(--muted)">Escolha o tom e o estilo das conversas.</p><div class="checkbox-group"><label><input type="checkbox" id="persCarinhosa" checked onchange="salvarConfiguracoes()"> Carinhosa</label><label><input type="checkbox" id="persComediante" checked onchange="salvarConfiguracoes()"> Comediante & Humor</label><label><input type="checkbox" id="persLudica" checked onchange="salvarConfiguracoes()"> Lúdica</label><label><input type="checkbox" id="persNormal" checked onchange="salvarConfiguracoes()"> Inteligente & Normal</label></div><div class="profile-section"><h2>Seu perfil</h2><p style="color:var(--muted)">Personalize como o Dake se dirige a você.</p><div class="input-group"><input type="email" id="emailInput" placeholder="Seu e-mail" value=""><input type="text" id="nomeInput" placeholder="Digite seu nome…" value=""><button onclick="atualizarIdentificacao()">Salvar perfil</button></div></div></div><div id="multiplayerTab" class="tab-content"><h2>Multiplayer</h2><p>Conecte-se com amigos em tempo real na mesma sala usando a internet.</p><div id="multiplayerStatus" class="info-box">Status: Fora de uma sala multiplayer.</div><div class="input-group"><button onclick="criarSalaMultiplayer()">Criar nova sala</button></div><div class="input-group"><input type="text" id="codigoSalaInput" placeholder="Código da sala (ex: DAKE12)"><button onclick="entrarSalaMultiplayer()">Entrar em sala</button></div><button class="btn-danger" style="margin-top:15px" onclick="sairMultiplayer()">Sair da sala</button></div><div id="adminTab" class="tab-content"><h2>Painel Admin Mestre</h2><div class="admin-panel"><p><strong>Acesso exclusivo para gerenciamento</strong></p><div id="adminStatusAlert"></div><h3>Atualizar Caixinha Vermelha</h3><textarea id="caixinhaInput" rows="3" placeholder="Ex: Não gerar imagem, Não gerar vídeo…"></textarea><div class="input-group"><button onclick="salvarCaixinhaVermelha()">Aplicar regra/trava</button><button class="btn-danger" onclick="limparCaixinhaVermelha()">Limpar trava</button></div><h3>Comando Inteligente Global</h3><div class="input-group"><input type="text" id="comandoAdminInput" placeholder="Digite uma regra em linguagem natural…"><button onclick="enviarComandoAdmin()">Processar regra mestre</button></div></div></div><div id="sobreTab" class="tab-content"><h2>Sobre o Dake</h2><div class="info-box"><p>“Esta IA não foi feita para usar para trabalho; foi feita para companhia, diversão, conversar, perguntar, ideias de projetos, mas também pode ser usada para trabalho.”</p><p style="text-align:right;font-weight:bold">— Projeto Dake-IA.</p></div></div></div></main></div>
+<body><div id="entryGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><section class="gate-card"><h2 id="gateTitle">Bem-vindo ao Dake-IA</h2><p>Escolha como entrar. O modo visitante mantém suas memórias somente neste aparelho.</p><div class="gate-actions"><button id="gateGoogle" onclick="loginGoogle()">Entrar com Google</button><button id="gateGuest" class="guest-action" onclick="modoVisitante()">Entrar como visitante</button></div><p id="gateStatus" role="status" aria-live="polite"></p></section></div><div class="app-container"><aside class="sidebar"><div class="brand"><div class="brand-mark">D</div><h1>Dake-IA</h1></div><button class="new-chat" onclick="criarConversa()">＋ Nova conversa</button><div class="chat-list-title">Conversas</div><div id="chatList" class="chat-list" aria-label="Lista de conversas"></div><div id="chatMenu" class="chat-menu" hidden><button onclick="renomearConversaMenu()">Renomear</button><button onclick="excluirConversaMenu()">Excluir</button></div><nav class="tabs" aria-label="Navegação principal"><button class="tab-btn active" onclick="switchTab('chatTab', event)">◉ &nbsp; Chat</button><button class="tab-btn" onclick="switchTab('memoryTab', event)">✎ &nbsp; Lembranças e instruções</button><button class="tab-btn" onclick="switchTab('configTab', event)">✳ &nbsp; Personalidades & Regras</button><button class="tab-btn" onclick="switchTab('multiplayerTab', event)">◎ &nbsp; Multiplayer</button><button class="tab-btn" onclick="switchTab('adminTab', event)">⚙ &nbsp; Painel Admin Mestre</button><button class="tab-btn" onclick="switchTab('sobreTab', event)">ⓘ &nbsp; Sobre o Dake</button></nav><div class="sidebar-note"><div id="authStatus">Resolvendo sessão…</div><button id="googleLogin" onclick="loginGoogle()" hidden>Entrar com Google</button><button id="logoutButton" class="btn-danger" onclick="logoutGoogle()" hidden>Sair</button><button id="recoverButton" onclick="recuperarBackupPendente()" hidden>Recuperar backup pendente</button><button id="guestButton" onclick="modoVisitante()" hidden>Usar como visitante</button></div></aside><main><div class="topbar">Dake-IA <span style="margin:0 9px">/</span> Chat</div><div class="workspace"><div id="chatTab" class="tab-content active"><div class="chat-layout"><div class="welcome"><div class="empty-title">Seu espaço de conversa</div><h2>Olá! Como posso ajudar?</h2><p>Converse, explore ideias ou comece algo novo com o Dake.</p></div><div class="caixinha-vermelha-card"><strong>🔴 Caixinha Vermelha · Memória fixa e travas</strong><div id="caixinhaVermelhaDisplay"><i>Nenhuma trava ativa no momento.</i></div></div><div id="chat-box"></div><div class="input-group composer"><input type="text" id="userInput" placeholder="Escreva sua mensagem para o Dake…" onkeydown="checkEnter(event)"><button onclick="enviarMensagem()">Enviar&nbsp; ↑</button></div><div class="audio-controls" role="group" aria-label="Controles de voz"><button id="dictationButton" type="button" onclick="toggleDitado()" aria-pressed="false" aria-describedby="audioStatus">Usar microfone</button><button id="stopSpeechButton" type="button" onclick="pararFala()" aria-describedby="audioStatus">Parar áudio</button></div><div id="audioStatus" class="chat-tools" role="status" aria-live="polite">Ditado e leitura de voz dependem do suporte do navegador.</div><div class="chat-tools"><button class="btn-danger" onclick="limparMemoriaLocal()">Limpar conversa atual</button><span id="userStatus"></span></div></div></div><div id="memoryTab" class="tab-content"><h2>Lembranças e instruções</h2><p class="memory-help">As instruções são suas orientações permanentes. O Dake atualiza as lembranças automaticamente com informações úteis que você compartilhou sobre conversas, personalidade, interesses e preferências. Os dois campos valem em todas as conversas desta identidade. Você pode editar ou apagar o conteúdo e salvar.</p><div class="memory-fields"><div><label for="instructionsInput">Instruções</label><textarea id="instructionsInput" rows="4" placeholder="Escreva como você quer que o Dake responda em todas as conversas." oninput="marcarEdicaoMemorias()" onchange="salvarMemoriasInstrucoes()"></textarea></div><div><label for="memoriesInput">Lembranças</label><textarea id="memoriesInput" rows="6" placeholder="O Dake registra aqui lembranças úteis; você pode revisar, editar ou apagar." oninput="marcarEdicaoMemorias()" onchange="salvarMemoriasInstrucoes()"></textarea></div></div><button id="saveMemoriesButton" class="memory-save" type="button" onclick="salvarMemoriasInstrucoes()">Salvar alterações</button></div><div id="configTab" class="tab-content"><h2>Personalidades ativas</h2><p style="color:var(--muted)">Escolha o tom e o estilo das conversas.</p><div class="checkbox-group"><label><input type="checkbox" id="persCarinhosa" checked onchange="salvarConfiguracoes()"> Carinhosa</label><label><input type="checkbox" id="persComediante" checked onchange="salvarConfiguracoes()"> Comediante & Humor</label><label><input type="checkbox" id="persLudica" checked onchange="salvarConfiguracoes()"> Lúdica</label><label><input type="checkbox" id="persNormal" checked onchange="salvarConfiguracoes()"> Inteligente & Normal</label></div><div class="profile-section"><h2>Seu perfil</h2><p style="color:var(--muted)">Personalize como o Dake se dirige a você.</p><div class="input-group"><input type="text" id="nomeInput" placeholder="Digite seu nome…" value=""><button onclick="atualizarIdentificacao()">Salvar perfil</button></div></div></div><div id="multiplayerTab" class="tab-content"><h2>Multiplayer</h2><p>Conecte-se com amigos em tempo real na mesma sala usando a internet.</p><div id="multiplayerStatus" class="info-box">Status: Fora de uma sala multiplayer.</div><div class="input-group"><button onclick="criarSalaMultiplayer()">Criar nova sala</button></div><div class="input-group"><input type="text" id="codigoSalaInput" placeholder="Código da sala (ex: DAKE12)"><button onclick="entrarSalaMultiplayer()">Entrar em sala</button></div><button class="btn-danger" style="margin-top:15px" onclick="sairMultiplayer()">Sair da sala</button></div><div id="adminTab" class="tab-content"><h2>Painel Admin Mestre</h2><div class="admin-panel"><p><strong>Acesso exclusivo para gerenciamento</strong></p><div id="adminStatusAlert"></div><h3>Atualizar Caixinha Vermelha</h3><textarea id="caixinhaInput" rows="3" placeholder="Ex: Não gerar imagem, Não gerar vídeo…"></textarea><div class="input-group"><button onclick="salvarCaixinhaVermelha()">Aplicar regra/trava</button><button class="btn-danger" onclick="limparCaixinhaVermelha()">Limpar trava</button></div><h3>Comando Inteligente Global</h3><div class="input-group"><input type="text" id="comandoAdminInput" placeholder="Digite uma regra em linguagem natural…"><button onclick="enviarComandoAdmin()">Processar regra mestre</button></div></div></div><div id="sobreTab" class="tab-content"><h2>Sobre o Dake</h2><div class="info-box"><p>“Esta IA não foi feita para usar para trabalho; foi feita para companhia, diversão, conversar, perguntar, ideias de projetos, mas também pode ser usada para trabalho.”</p><p style="text-align:right;font-weight:bold">— Projeto Dake-IA.</p><p><strong>Contato para suporte:</strong> <a href="mailto:davibelchior61@gmail.com">davibelchior61@gmail.com</a></p></div></div></div></main></div>
 <script>
 // 1. CONFIGURAÇÃO DO FIREBASE WEB SDK
 const firebaseConfig = {
@@ -35,15 +61,39 @@ const STORAGE = {
   profile: 'dake-ia.profile.v1',
   settings: 'dake-ia.settings.v1',
   redBox: 'dake-ia.redBox.v1',
-  playerId: 'dake-ia.playerId.v1'
+  playerId: 'dake-ia.playerId.v1', chats: 'dake-ia.chats.v1'
 };
-const EMAIL_ADMIN_MESTRE = 'davibelchior61@gmail.com';
-let chatHistory = carregarLocal(STORAGE.history, []);
+let chatHistory = [];
+let conversations=[],currentChatId=null,menuChatId=null;
+function defaultConversation(history=[]){return {id:'default',name:'Conversa principal',history:Array.isArray(history)?history:[]};}
+function saveCurrentConversation(){const c=conversations.find(x=>x.id===currentChatId);if(c)c.history=chatHistory;}
+function renderChatList(){const el=document.getElementById('chatList');if(!el)return;el.replaceChildren();conversations.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.name||'Conversa';b.classList.toggle('active',c.id===currentChatId);b.setAttribute('aria-current',c.id===currentChatId?'page':'false');let timer,longPressed=false; b.addEventListener('click',e=>{if(longPressed){e.preventDefault();e.stopPropagation();longPressed=false;return;}selecionarConversa(c.id)});b.addEventListener('contextmenu',e=>{e.preventDefault();abrirMenuConversa(c.id,e.clientX,e.clientY)});b.addEventListener('touchstart',e=>{const t=e.touches[0];longPressed=false;timer=setTimeout(()=>{longPressed=true;abrirMenuConversa(c.id,t.clientX,t.clientY)},600)},{passive:true});['touchend','touchmove','touchcancel'].forEach(n=>b.addEventListener(n,()=>clearTimeout(timer),{passive:true}));el.appendChild(b);});}
+let authUser = null, identityReady = false, identityEpoch = 0, identityMode = 'loading', syncTimer = null, firestoreReady = false;
+let profileState = {}, settingsState = {}, playerState = null, saveChain = Promise.resolve();
+let remoteRevision = 0, localSaveGeneration = 0;
+let pendingChatDeletes = new Set();
+const identityStorageKey = (base) => `${base}.${authUser ? 'uid.'+authUser.uid : 'guest'}`;
+function backupKey(user=authUser){return `dake-ia.pending.v1.${user ? 'uid.'+user.uid : 'guest'}`;}
+function removerConteudoCaixinhaLegada(user=authUser){
+  const keys=new Set([STORAGE.redBox,`${STORAGE.redBox}.guest`]);
+  if(user)keys.add(`${STORAGE.redBox}.uid.${user.uid}`);
+  keys.forEach(key=>localStorage.removeItem(key));
+  const key=backupKey(user),raw=localStorage.getItem(key);
+  if(raw){try{const backup=JSON.parse(raw);if(backup.snapshot&&Object.prototype.hasOwnProperty.call(backup.snapshot,'redBox')){delete backup.snapshot.redBox;localStorage.setItem(key,JSON.stringify(backup));}}catch(e){console.warn('Backup mantido; não foi possível remover apenas o campo antigo da caixa vermelha.',e);}}
+}
+const remoteDoc = (name) => authUser ? db.collection('usuarios').doc(authUser.uid).collection('dados').doc(name) : null;
+const remotePath = () => authUser ? `usuarios/${authUser.uid}/dados/{historico,perfil,preferencias,playerId}` : null;
 window.dakeGetChatHistory = () => chatHistory;
-let caixinhaVermelhaText = carregarLocal(STORAGE.redBox, '');
+window.dakeGetIdeaHistory = () => currentChatId==='dake-ideas' ? [] : (conversations.find(c=>c.id==='dake-ideas')?.history||[]);
 let currentSalaId = null;
 let salaUnsubscribe = null;
 let enviandoMensagem = false;
+let geminiRequestEpoch = null;
+let speechRecognition = null;
+let recognitionActive = false;
+let memoryRevision = 0, memoryUpdateChain = Promise.resolve();
+let proactiveTimer = null, proactiveBusy = false, proactiveListenersInstalled = false;
+const PROACTIVE_IDLE_MS = 5 * 60 * 1000, PROACTIVE_COOLDOWN_MS = 60 * 60 * 1000;
 
 function carregarLocal(chave, padrao) {
   try {
@@ -65,50 +115,198 @@ function salvarLocal(chave, valor) {
   }
 }
 
+function setStatus(texto) { const el=document.getElementById('authStatus'); if(el) el.textContent=texto; const gate=document.getElementById('gateStatus'); if(gate && !document.getElementById('entryGate')?.hidden) gate.textContent=texto; }
+function removerInterfaceAdminLegada(){document.querySelector('button[onclick*="adminTab"]')?.remove();document.getElementById('adminTab')?.remove();document.querySelector('.caixinha-vermelha-card')?.remove();}
+function showEntryGate(show){const gate=document.getElementById('entryGate');if(gate)gate.hidden=!show;}
+function setLocked(locked) { document.querySelectorAll('.app-container button,.app-container input,.app-container textarea').forEach(el=>{ if(['googleLogin','guestButton','logoutButton'].includes(el.id)) return; el.disabled=locked; }); if(locked){pararDitado();pararFala();} }
+function clearRendered() {
+  if(proactiveTimer)clearTimeout(proactiveTimer); proactiveTimer=null; proactiveBusy=false; fecharMenuConversa(); menuChatId=null;
+  chatHistory=[]; conversations=[]; currentChatId=null; pendingChatDeletes.clear(); renderChatList(); profileState={}; settingsState={}; playerState=null;
+  const box=document.getElementById('chat-box'); if(box) box.replaceChildren();
+  ['nomeInput','userInput'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  ['persCarinhosa','persComediante','persLudica','persNormal'].forEach(id=>{const e=document.getElementById(id);if(e)e.checked=true;});
+  ['proactiveIdeasEnabled','autonomousSpeechEnabled'].forEach(id=>{const e=document.getElementById(id);if(e)e.checked=true;});
+}
+function localRead(key, fallback) { return carregarLocal(key,fallback); }
+// Compatibilidade restrita ao visitante: chaves legadas sem sufixo nunca são consultadas por conta UID.
+function guestRead(base, fallback) { const guestKey=identityStorageKey(base); return localStorage.getItem(guestKey)!==null ? localRead(guestKey,fallback) : localRead(base,fallback); }
+function guestSave(base, value) { const guestKey=identityStorageKey(base); const current=salvarLocal(guestKey,value); const legacy=salvarLocal(base,value); return current&&legacy; }
+function captureSnapshot(){saveCurrentConversation();return {history:chatHistory,conversations,currentChatId,profile:profileState,settings:settingsState,playerId:playerState};}
+function saveDurableBackup(user=authUser){try{localStorage.setItem(backupKey(user),JSON.stringify({uid:user?.uid||null,savedAt:new Date().toISOString(),snapshot:captureSnapshot()}));return true;}catch(e){console.warn('Backup local indisponível',e);return false;}}
+function scheduleSave() { if(!identityReady)return; localSaveGeneration++; saveDurableBackup(); const epoch=identityEpoch; clearTimeout(syncTimer); syncTimer=setTimeout(()=>persistAll(epoch),350); }
+function persistAll(epoch=identityEpoch) { saveChain=saveChain.catch(()=>{}).then(()=>persistSnapshot(epoch)); return saveChain; }
+async function persistSnapshot(epoch=identityEpoch) {
+  if(!identityReady || epoch!==identityEpoch) return false;
+  const user=authUser;
+  if(identityMode==='guest') {
+    const ok=[guestSave(STORAGE.history,chatHistory),guestSave(STORAGE.chats,{conversations,currentChatId}),guestSave(STORAGE.profile,profileState),guestSave(STORAGE.settings,settingsState)].every(Boolean);
+    if(playerState!==null){try{localStorage.setItem(identityStorageKey(STORAGE.playerId),String(playerState));localStorage.setItem(STORAGE.playerId,String(playerState));}catch(e){}}
+    setStatus(ok?'Visitante · salvo neste aparelho.':'Falha ao salvar localmente; backup pode estar indisponível.'); return ok;
+  }
+  if(!user)return false;
+  const uid=user.uid;
+  try {
+    const snap=captureSnapshot(), generation=localSaveGeneration, deleted=[...pendingChatDeletes];
+    const hist=Array.isArray(snap.history)?snap.history:[], chunks=[]; for(let i=0;i<hist.length;i+=200)chunks.push(hist.slice(i,i+200));
+    const chatDocs=snap.conversations||[];
+    const totalWrites=chunks.length+chatDocs.length+deleted.length+6;
+    const bytes=value=>new TextEncoder().encode(JSON.stringify(value)).length;
+    if(totalWrites>490 || chatDocs.some(c=>bytes(c)>900000) || chunks.some(c=>bytes(c)>900000) || bytes(snap)>8000000){setStatus('Dados grandes demais para sincronizar de uma vez; backup local preservado.');return false;}
+    const col=db.collection('usuarios').doc(uid).collection('dados'), meta=col.doc('historico_meta'), chatCol=db.collection('usuarios').doc(uid).collection('conversas'), expected=remoteRevision;
+    if(epoch!==identityEpoch||!authUser||authUser.uid!==uid)return false;
+    await db.runTransaction(async tx=>{
+      const current=await tx.get(meta), actual=current.exists?Number(current.data().revision||0):0;
+      if(actual!==expected)throw new Error('CONFLICT: os dados remotos mudaram desde a leitura.');
+      const next=actual+1;
+      tx.set(meta,{count:hist.length,chunks:chunks.length,revision:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      chunks.forEach((items,i)=>tx.set(col.doc(`historico_${String(i).padStart(5,'0')}`),{items,revision:next}));
+      tx.set(col.doc('perfil'),{...snap.profile,_revision:next}); tx.set(col.doc('preferencias'),{...snap.settings,_revision:next}); tx.delete(col.doc('caixinha'));
+      if(snap.playerId!==null)tx.set(col.doc('playerId'),{id:snap.playerId,_revision:next});
+      for(const c of chatDocs)tx.set(chatCol.doc(c.id),{name:c.name,history:c.history||[],updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      for(const id of deleted)if(!chatDocs.some(c=>c.id===id))tx.delete(chatCol.doc(id));
+      tx.set(col.doc('conversas_meta'),{items:chatDocs.map(({id,name})=>({id,name})),currentChatId:snap.currentChatId||null});
+    });
+    if(epoch!==identityEpoch||!authUser||authUser.uid!==uid)return false;
+    remoteRevision=expected+1; deleted.forEach(id=>pendingChatDeletes.delete(id));
+    if(generation===localSaveGeneration)localStorage.removeItem(backupKey(user));
+    setStatus(`Conta ${profileState.nome||user.displayName||'Google'} · versão ${remoteRevision} sincronizada${generation===localSaveGeneration?'':'; há alterações pendentes'}.`); return true;
+  }catch(e){console.error('Falha/conflito Firestore; backup preservado:',e);if(epoch===identityEpoch&&authUser?.uid===uid)setStatus(String(e.message||'').startsWith('CONFLICT:')?'CONFLITO: dados remotos mudaram. Rascunho preservado no backup local, sem mescla; recarregue/compare.':'Falha Firestore; alterações preservadas no backup local, não confirmadas na nuvem.');return false;}
+}
+async function loadIdentity(user, mode) {
+  const epoch=++identityEpoch; let remoteRedBoxCleanupPending=false; fecharMenuConversa(); menuChatId=null; identityReady=false; enviandoMensagem=false; geminiRequestEpoch=null; setLocked(true); clearRendered(); identityMode=mode; authUser=user||null; removerConteudoCaixinhaLegada(user||null);
+  showEntryGate(false); setStatus(mode==='account'?'Carregando dados da conta…':'Carregando dados do visitante…');
+  try {
+    if(user) {
+      const col=db.collection('usuarios').doc(user.uid).collection('dados');
+      const [meta,profile,settings,player,chatMeta]=await Promise.all(['historico_meta','perfil','preferencias','playerId','conversas_meta'].map(n=>col.doc(n).get()));
+      if(epoch!==identityEpoch) return;
+      try{await col.doc('caixinha').delete();}catch(cleanupError){remoteRedBoxCleanupPending=true;console.warn('Não foi possível apagar a antiga caixa vermelha da nuvem desta conta.',cleanupError);}
+      if(epoch!==identityEpoch)return;
+      remoteRevision=meta.exists?Number(meta.data().revision||0):0; profileState=profile.exists?Object.fromEntries(Object.entries(profile.data()).filter(([k])=>k!=='_revision')):{}; settingsState=settings.exists?Object.fromEntries(Object.entries(settings.data()).filter(([k])=>k!=='_revision')):{};
+      playerState=player.exists?(typeof player.data()==='string'?player.data():player.data().id):null;
+      if(meta.exists){const m=meta.data();let all=[];for(let i=0;i<(m.chunks||0);i++){const d=await col.doc(`historico_${String(i).padStart(5,'0')}`).get();if(!d.exists||!Array.isArray(d.data().items))throw new Error('Histórico remoto incompleto; sincronização bloqueada para preservar os dados.');all=all.concat(d.data().items);if(epoch!==identityEpoch)return;} chatHistory=all;}
+      if(chatMeta.exists){const cm=chatMeta.data(), cc=db.collection('usuarios').doc(user.uid).collection('conversas');conversations=[];for(const item of cm.items||[]){const d=await cc.doc(item.id).get();if(!d.exists||!Array.isArray(d.data().history))throw new Error('Conversa remota incompleta; sincronização bloqueada para preservar os dados.');conversations.push({id:item.id,name:item.name||d.data().name||'Conversa',history:d.data().history});if(epoch!==identityEpoch)return;}currentChatId=cm.currentChatId;if(!conversations.length)conversations=[defaultConversation(chatHistory)];if(!conversations.some(c=>c.id===currentChatId))currentChatId=conversations[0].id;chatHistory=conversations.find(c=>c.id===currentChatId).history;}else{conversations=[defaultConversation(chatHistory)];currentChatId='default';}
+    } else {
+      const storedChats=guestRead(STORAGE.chats,null);if(storedChats&&Array.isArray(storedChats.conversations)&&storedChats.conversations.length){conversations=storedChats.conversations;currentChatId=storedChats.currentChatId||conversations[0].id;if(!conversations.some(c=>c.id===currentChatId))currentChatId=conversations[0].id;chatHistory=conversations.find(c=>c.id===currentChatId)?.history||[];}else{chatHistory=Array.isArray(guestRead(STORAGE.history,[]))?guestRead(STORAGE.history,[]):[];conversations=[defaultConversation(chatHistory)];currentChatId='default';}
+      profileState=guestRead(STORAGE.profile,{}); settingsState=guestRead(STORAGE.settings,{}); playerState=localStorage.getItem(identityStorageKey(STORAGE.playerId))??localStorage.getItem(STORAGE.playerId);
+    }
+    if(epoch!==identityEpoch)return;
+    applyState(); identityReady=true; setLocked(false); armProactiveIdeaTimer();
+    document.getElementById('googleLogin').hidden=!!user; document.getElementById('guestButton').hidden=!!user; document.getElementById('logoutButton').hidden=!user; document.getElementById('recoverButton').hidden=!(user&&localStorage.getItem(backupKey(user))); 
+    const pending=user?localStorage.getItem(backupKey(user)):null; const identityStatus=user?`Conta: ${profileState.nome||user.displayName||'Google'} · versão ${remoteRevision}${pending?' · backup local pendente (não mesclado)':''}`:'Visitante · dados locais neste aparelho'; setStatus(remoteRedBoxCleanupPending?identityStatus+' · remoção do alerta antigo na nuvem pendente':identityStatus); showEntryGate(false);
+  } catch(e) { if(epoch!==identityEpoch)return; console.error(e); setStatus('Não foi possível carregar dados; interação bloqueada para proteger a identidade.'); identityReady=false; showEntryGate(true); }
+}
+function ensureProactiveControls(){
+  const tab=document.getElementById('configTab'); if(!tab||document.getElementById('proactiveOptions'))return;
+  const box=document.createElement('div'); box.id='proactiveOptions'; box.className='info-box'; box.style.margin='18px 0';
+  const heading=document.createElement('h3'); heading.textContent='Iniciativa do Dake';
+  const description=document.createElement('p'); description.textContent='As ideias são criadas automaticamente pelo Gemini via Firebase AI Logic e salvas no chat “Ideias do Dake” desta identidade. O app tenta gerar uma quando você muda de aba ou fica 5 minutos sem usar; há no máximo uma ideia por hora.';
+  box.append(heading,description);
+  const addToggle=(id,text)=>{const label=document.createElement('label');label.style.display='flex';label.style.alignItems='center';label.style.gap='9px';label.style.margin='12px 0';label.style.cursor='pointer';const input=document.createElement('input');input.type='checkbox';input.id=id;input.checked=true;input.addEventListener('change',salvarConfiguracoes);label.append(input,document.createTextNode(text));box.appendChild(label);};
+  addToggle('proactiveIdeasEnabled','Gerar ideias de projetos automaticamente');
+  addToggle('autonomousSpeechEnabled','Falar as ideias em voz alta automaticamente');
+  const profile=tab.querySelector('.profile-section'); tab.insertBefore(box,profile||null);
+}
+function applyState(){
+  ensureProactiveControls();
+  const n=document.getElementById('nomeInput');if(n)n.value=profileState.nome||'';
+  const memories=document.getElementById('memoriesInput'),instructions=document.getElementById('instructionsInput');if(memories)memories.value=settingsState.lembrancasDake||'';if(instructions)instructions.value=settingsState.instrucoesDake||'';
+  const map={persCarinhosa:'personalidade_carinhosa',persComediante:'personalidade_comediante',persLudica:'personalidade_ludica',persNormal:'personalidade_normal'};
+  Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el&&Object.prototype.hasOwnProperty.call(settingsState,key))el.checked=!!settingsState[key];});
+  const ideas=document.getElementById('proactiveIdeasEnabled'),speech=document.getElementById('autonomousSpeechEnabled');if(ideas)ideas.checked=settingsState.proactiveIdeasEnabled!==false;if(speech)speech.checked=settingsState.autonomousSpeechEnabled!==false;
+  const box=document.getElementById('chat-box');if(box){box.replaceChildren();chatHistory.forEach(desenharMensagem);}
+  renderChatList();
+}
+let googleChoicePending=false;
+async function loginGoogle(){try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});googleChoicePending=true;const result=await firebase.auth().signInWithPopup(provider);if(result?.user&&!(identityMode==='account'&&authUser?.uid===result.user.uid))void loadIdentity(result.user,'account');}catch(e){setStatus('Não foi possível entrar com Google. Tente novamente ou escolha visitante.');}finally{googleChoicePending=false;}}
+async function logoutGoogle(){if(confirm('Sair da conta Google?'))try{await firebase.auth().signOut();}catch(e){setStatus('Falha ao sair: '+e.message);}}
+function modoVisitante(){if(authUser||identityMode==='account')return;void loadIdentity(null,'guest');}
+function recuperarBackupPendente(){
+  if(!identityReady||identityMode!=='account'||!authUser)return;
+  const user=authUser, epoch=identityEpoch, raw=localStorage.getItem(backupKey(user));
+  if(!raw){document.getElementById('recoverButton').hidden=true;setStatus('Nenhum backup pendente para esta conta.');return;}
+  if(!confirm('Carregar o rascunho local desta conta? Ele substituirá apenas o estado em memória desta aba e só será enviado se a revisão remota ainda corresponder. Não haverá mescla automática.'))return;
+  try{const data=JSON.parse(raw);if(data.uid!==user.uid||!data.snapshot)throw new Error('Backup não pertence a esta conta.');if(epoch!==identityEpoch||authUser?.uid!==user.uid)return;const x=data.snapshot;chatHistory=Array.isArray(x.history)?x.history:[];conversations=Array.isArray(x.conversations)?x.conversations:[defaultConversation(chatHistory)];currentChatId=x.currentChatId||conversations[0].id;profileState=x.profile||{};settingsState=x.settings||{};playerState=x.playerId??null;applyState();document.getElementById('recoverButton').hidden=true;setStatus('Rascunho restaurado nesta aba; tentando salvar com verificação de revisão…');void persistAll(epoch);}catch(e){console.error(e);setStatus('Backup pendente inválido ou ilegível; mantido sem alterações.');}
+}
+firebase.auth().onAuthStateChanged(user=>{
+  if(user){
+    if(identityMode==='loading'&&!googleChoicePending){identityReady=false;authUser=null;clearTimeout(syncTimer);clearRendered();setLocked(true);setStatus('Escolha como entrar para continuar.');showEntryGate(true);return;}
+    if(identityMode==='account'&&authUser?.uid===user.uid)return;
+    loadIdentity(user,'account');
+  }else if(identityMode==='account'){fecharMenuConversa();menuChatId=null;identityReady=false;authUser=null;identityMode='loading';clearTimeout(syncTimer);clearRendered();setLocked(true);setStatus('Sessão encerrada. Escolha como entrar novamente.');showEntryGate(true);}
+  else if(identityMode==='loading'){fecharMenuConversa();menuChatId=null;identityReady=false;authUser=null;clearRendered();setLocked(true);setStatus('Escolha como entrar para continuar.');showEntryGate(true);}
+});
+// Never auto-import another tab's local data into a signed-in account. A changed local cache
+// is surfaced for an explicit reload decision instead of silently merging identities.
+window.addEventListener('storage', e => { if(e.key && Object.values(STORAGE).includes(e.key) && identityMode==='guest') setStatus('Dados locais alterados em outra aba; recarregue para evitar edição concorrente.'); });
+
+function audioStatus(texto){const el=document.getElementById('audioStatus');if(el)el.textContent=texto;}
+function pararDitado(){if(speechRecognition){try{speechRecognition.stop();}catch(e){} speechRecognition=null;}recognitionActive=false;const b=document.getElementById('dictationButton');if(b)b.setAttribute('aria-pressed','false');}
+function toggleDitado(){
+  if(!identityReady){audioStatus('Aguarde a identificação ser concluída.');return;}
+  if(recognitionActive){pararDitado();audioStatus('Ditado interrompido.');return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){audioStatus('Ditado indisponível neste navegador. Você pode digitar sua mensagem.');return;}
+  const dictationEpoch=identityEpoch;
+  const input=document.getElementById('userInput');
+  const base=input?.value||'';
+  try{
+    const rec=new SR(); speechRecognition=rec; rec.lang='pt-BR'; rec.continuous=false; rec.interimResults=true;
+    rec.onstart=()=>{if(dictationEpoch!==identityEpoch||!identityReady)return;recognitionActive=true;document.getElementById('dictationButton')?.setAttribute('aria-pressed','true');audioStatus('Ouvindo… a transcrição será colocada no campo para revisão.');};
+    rec.onresult=e=>{
+      if(dictationEpoch!==identityEpoch||!identityReady||!input)return;
+      const finalParts=[],interimParts=[];
+      for(let i=0;i<e.results.length;i++){const result=e.results[i],text=result[0]?.transcript||'';if(result.isFinal)finalParts.push(text);else interimParts.push(text);}
+      const recognized=[...finalParts,...interimParts].join(' ').trim();
+      input.value=base+(base&&!/\s$/.test(base)?' ':'')+recognized;
+      input.focus();
+    };
+    rec.onerror=e=>{if(dictationEpoch===identityEpoch)audioStatus(e.error==='not-allowed'?'Permissão de microfone negada.':'Falha no ditado: '+e.error);};
+    rec.onend=()=>{if(dictationEpoch!==identityEpoch)return;recognitionActive=false;speechRecognition=null;document.getElementById('dictationButton')?.setAttribute('aria-pressed','false');if(identityReady)audioStatus('Ditado encerrado. Revise a transcrição antes de enviar.');};
+    rec.start();
+  }catch(e){pararDitado();audioStatus('Não foi possível iniciar o microfone neste navegador.');}
+}
+function textoSemEmojis(texto){return String(texto||'').replace(/[#*0-9]\uFE0F?\u20E3/gu,'').replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0E\uFE0F\u200D\u20E3]/gu,'').replace(/\s{2,}/g,' ').replace(/\s+([.,!?;:])/g,'$1').trim();}
+function falarResposta(texto, numero){
+  if(!identityReady){audioStatus('Aguarde a identificação ser concluída.');return;}
+  if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance){audioStatus('Leitura em voz alta indisponível neste navegador.');return;}
+  const textoLimpo=textoSemEmojis(texto);if(!textoLimpo){audioStatus('Esta resposta não tem texto para ler.');return;}
+  pararFala();const utterance=new SpeechSynthesisUtterance(textoLimpo);utterance.lang='pt-BR';utterance.onstart=()=>audioStatus(numero?`Lendo a resposta ${numero} do Dake em português.`:'Lendo resposta do Dake em português.');utterance.onend=()=>audioStatus('Leitura concluída.');utterance.onerror=()=>audioStatus('A leitura em voz alta foi interrompida ou falhou.');window.speechSynthesis.speak(utterance);
+}
+function pararFala(){if('speechSynthesis'in window)window.speechSynthesis.cancel();}
+
 function normalizarTexto(texto) {
   return String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
 function obterPerfil() {
   const nomeInput = document.getElementById('nomeInput');
-  const emailInput = document.getElementById('emailInput');
-  const salvo = carregarLocal(STORAGE.profile, {});
-  return {
-    nome: (nomeInput && nomeInput.value.trim()) || salvo.nome || 'Usuário',
-    email: (emailInput && emailInput.value.trim()) || salvo.email || ''
-  };
-}
-
-function ehAdminMestre() {
-  return obterPerfil().email.trim().toLowerCase() === EMAIL_ADMIN_MESTRE;
-}
-
-function exigirAdmin() {
-  if (ehAdminMestre()) return true;
-  alert('Ação disponível apenas para o perfil administrador. Salve o perfil com o e-mail autorizado.');
-  return false;
-}
-
-function atualizarCaixinhaVermelha(novoTexto) {
-  caixinhaVermelhaText = String(novoTexto || '').trim();
-  salvarLocal(STORAGE.redBox, caixinhaVermelhaText);
-  const display = document.getElementById('caixinhaVermelhaDisplay');
-  if (display) display.textContent = caixinhaVermelhaText || 'Nenhuma trava ativa no momento.';
+  return { nome: (nomeInput && nomeInput.value.trim()) || profileState.nome || (authUser && authUser.displayName) || 'Usuário' };
 }
 
 function desenharMensagem(item) {
   const chatBox = document.getElementById('chat-box');
   if (!chatBox) return;
+  const isBot=item.type==='bot', responseNumber=isBot?chatBox.querySelectorAll('.message.bot').length+1:0;
   const msgDiv = document.createElement('div');
-  msgDiv.className = `message ${item.type === 'bot' ? 'bot' : 'user'}`;
+  msgDiv.className = `message ${isBot ? 'bot' : 'user'}`;
   const sender = document.createElement('strong');
   sender.textContent = `${String(item.sender || 'Dake')}: `;
   msgDiv.appendChild(sender);
   msgDiv.appendChild(document.createTextNode(String(item.text || '')));
+  if(isBot){const speakButton=document.createElement('button');speakButton.type='button';speakButton.className='message-audio';speakButton.textContent='Falar resposta';speakButton.setAttribute('aria-label',`Falar resposta ${responseNumber} do Dake`);speakButton.setAttribute('aria-describedby','audioStatus');speakButton.addEventListener('click',()=>falarResposta(item.text,responseNumber));msgDiv.appendChild(speakButton);}
   chatBox.appendChild(msgDiv);
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
+function selecionarConversa(id){if(!identityReady)return;saveCurrentConversation();const c=conversations.find(x=>x.id===id);if(!c)return;currentChatId=id;chatHistory=c.history||[];applyState();scheduleSave();}
+function criarConversa(){if(!identityReady)return;saveCurrentConversation();const c={id:(crypto.randomUUID?crypto.randomUUID():`chat-${Date.now()}-${Math.random().toString(36).slice(2)}`),name:'Nova conversa',history:[]};conversations.unshift(c);currentChatId=c.id;chatHistory=[];applyState();renderChatList();scheduleSave();document.getElementById('userInput')?.focus();}
+function abrirMenuConversa(id,x,y){menuChatId=id;const m=document.getElementById('chatMenu');if(m){m.hidden=false;m.style.left=Math.max(8,Math.min(x,innerWidth-170))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-100))+'px';}}
+function fecharMenuConversa(){const m=document.getElementById('chatMenu');if(m)m.hidden=true;menuChatId=null;}
+function renomearConversaMenu(){const c=conversations.find(x=>x.id===menuChatId);fecharMenuConversa();if(!c)return;const n=prompt('Novo nome para a conversa:',c.name);if(n&&n.trim()){c.name=n.trim().slice(0,80);renderChatList();scheduleSave();}}
+async function excluirConversaMenu(){const id=menuChatId,c=conversations.find(x=>x.id===id);fecharMenuConversa();if(!c||!confirm(`Excluir “${c.name}” e todo o histórico desta conversa?`))return;conversations=conversations.filter(x=>x.id!==id);if(identityMode==='account')pendingChatDeletes.add(id);if(!conversations.length)conversations=[{id:(crypto.randomUUID?crypto.randomUUID():`chat-${Date.now()}`),name:'Nova conversa',history:[]}];if(currentChatId===id){currentChatId=conversations[0].id;chatHistory=conversations[0].history||[];applyState();}renderChatList();scheduleSave();const status=document.getElementById('userStatus');if(status)status.textContent=identityMode==='account'?'Exclusão aguardando sincronização segura.':'Conversa excluída deste aparelho.';}
+
+document.addEventListener('click',e=>{if(!e.target.closest('#chatMenu'))fecharMenuConversa();});
 function switchTab(tabId, event) {
   if (event) event.preventDefault();
   document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
@@ -118,11 +316,14 @@ function switchTab(tabId, event) {
   if (event && event.currentTarget) event.currentTarget.classList.add('active');
 }
 
-function appendMessage(sender, text, type = 'user') {
+function appendMessage(sender, text, type = 'user', targetId = currentChatId) {
   const item = { sender: String(sender || 'Dake'), text: String(text || ''), type, createdAt: new Date().toISOString() };
-  chatHistory.push(item);
-  salvarLocal(STORAGE.history, chatHistory);
-  desenharMensagem(item);
+  if(!identityReady) return;
+  const target=conversations.find(c=>c.id===targetId); if(!target)return;
+  if(targetId===currentChatId){chatHistory.push(item);saveCurrentConversation();desenharMensagem(item);}else{if(!Array.isArray(target.history))target.history=[];target.history.push(item);}
+  scheduleSave();
+  // A mensagem é preservada mesmo que a requisição ao Gemini falhe.
+  void persistAll(identityEpoch);
 }
 
 function checkEnter(event) {
@@ -138,12 +339,11 @@ function gerarPromptSistema() {
   if (document.getElementById('persComediante')?.checked) estilos.push('bem-humorado');
   if (document.getElementById('persLudica')?.checked) estilos.push('lúdico');
   if (document.getElementById('persNormal')?.checked) estilos.push('inteligente e direto');
-  return [
-    'Você é o Dake, um assistente virtual criado por Davi.',
-    `Personalidades selecionadas: ${estilos.join(', ') || 'amigável'}.`,
-    'Seja respeitoso e evite palavrões.',
-    `Memória fixa e regras locais: ${caixinhaVermelhaText || 'nenhuma'}.`
-  ].join('\n');
+  const prompt=[ 'Você é o Dake, um assistente virtual criado por Davi.', `Personalidades selecionadas: ${estilos.join(', ') || 'amigável'}.`, 'Seja respeitoso e evite palavrões.' ];
+  const lembrancas=String(settingsState.lembrancasDake||'').trim(),instrucoes=String(settingsState.instrucoesDake||'').trim();
+  if(lembrancas)prompt.push(`Lembranças que o usuário quer que valham em todas as conversas: ${lembrancas}`);
+  if(instrucoes)prompt.push(`Instruções permanentes do usuário para o Dake: ${instrucoes}`);
+  return prompt.join('\n');
 }
 
 // Normalização de entrada; respostas conversacionais são exclusivamente do Gemini.
@@ -155,7 +355,8 @@ function processarMensagem(textoUsuario, modoTamanho = 'normal', imagem = null) 
 }
 
 async function enviarMensagem() {
-  if (enviandoMensagem) return;
+  if (!identityReady || enviandoMensagem) return;
+  const epoch=identityEpoch, requestChatId=currentChatId;
   const input = document.getElementById('userInput');
   const texto = input ? input.value.trim() : '';
   if (!texto) return;
@@ -163,95 +364,73 @@ async function enviarMensagem() {
   appendMessage(perfil.nome || 'Usuário', texto, 'user');
   if (input) input.value = '';
   enviandoMensagem = true;
+  geminiRequestEpoch = epoch;
   const status = document.getElementById('userStatus');
   if (status) status.textContent = 'Dake está pensando…';
   try {
     const resposta = await window.dakeEnviarParaGemini(processarMensagem(texto));
+    if(epoch!==identityEpoch || !identityReady) return;
     if (!resposta) throw new Error('O modelo retornou uma resposta vazia.');
-    appendMessage('Dake', resposta, 'bot');
+    appendMessage('Dake', resposta, 'bot', requestChatId);
+    void atualizarLembrancasAutomaticamente(texto,resposta,epoch);
     if (status) status.textContent = '';
   } catch (erro) {
     console.error('Falha na chamada Firebase AI Logic:', erro);
     if (status) status.textContent = `Erro ao obter resposta do Gemini: ${erro?.message || 'falha de conexão ou configuração.'}`;
   } finally {
-    enviandoMensagem = false;
+    if (geminiRequestEpoch === epoch) { enviandoMensagem = false; geminiRequestEpoch = null; }
   }
 }
 
+function marcarEdicaoMemorias(){memoryRevision++;}
+function salvarMemoriasInstrucoes(){if(!identityReady)return;memoryRevision++;settingsState={...settingsState,lembrancasDake:String(document.getElementById('memoriesInput')?.value||''),instrucoesDake:String(document.getElementById('instructionsInput')?.value||'')};scheduleSave();const status=document.getElementById('userStatus');if(status)status.textContent=identityMode==='account'?'Lembranças e instruções salvas no backup local; sincronização pendente.':'Lembranças e instruções salvas neste aparelho.';}
+function atualizarLembrancasAutomaticamente(mensagemUsuario,respostaDake,epoch=identityEpoch){if(!identityReady||typeof window.dakeAtualizarLembrancas!=='function')return Promise.resolve();const revision=memoryRevision;memoryUpdateChain=memoryUpdateChain.catch(()=>{}).then(async()=>{if(epoch!==identityEpoch||!identityReady||revision!==memoryRevision)return;const atuais=String(settingsState.lembrancasDake||'');try{const atualizadas=String(await window.dakeAtualizarLembrancas(mensagemUsuario,respostaDake,atuais)||'').trim();if(epoch!==identityEpoch||!identityReady||revision!==memoryRevision||!atualizadas||atualizadas===atuais.trim())return;settingsState={...settingsState,lembrancasDake:atualizadas};const campo=document.getElementById('memoriesInput');if(campo)campo.value=atualizadas;scheduleSave();const status=document.getElementById('userStatus');if(status)status.textContent='Lembranças atualizadas e salvas para todas as conversas.';}catch(error){console.warn('Não foi possível atualizar as lembranças automaticamente.',error);}});return memoryUpdateChain;}
+
 function salvarConfiguracoes() {
+  if(!identityReady) return;
   const configuracoes = {
+    ...settingsState,
     personalidade_carinhosa: Boolean(document.getElementById('persCarinhosa')?.checked),
     personalidade_comediante: Boolean(document.getElementById('persComediante')?.checked),
     personalidade_ludica: Boolean(document.getElementById('persLudica')?.checked),
     personalidade_normal: Boolean(document.getElementById('persNormal')?.checked),
-    tema_cor: 'azul_pastel',
-    voz_ativada: true
+    voz_ativada: true,
+    proactiveIdeasEnabled: Boolean(document.getElementById('proactiveIdeasEnabled')?.checked),
+    autonomousSpeechEnabled: Boolean(document.getElementById('autonomousSpeechEnabled')?.checked)
   };
-  salvarLocal(STORAGE.settings, configuracoes);
+  if(!identityReady)return; settingsState=configuracoes; scheduleSave(); armProactiveIdeaTimer();
   const status = document.getElementById('userStatus');
-  if (status) status.textContent = 'Preferências salvas neste aparelho.';
+  if (status) status.textContent = identityMode==='account' ? 'Preferências em backup local; sincronização pendente.' : 'Preferências salvas neste aparelho.';
 }
 
 function atualizarIdentificacao() {
+  if(!identityReady) return;
   const nome = document.getElementById('nomeInput')?.value.trim() || '';
-  const email = document.getElementById('emailInput')?.value.trim() || '';
   if (!nome) {
     alert('Por favor, digite um nome válido.');
     return;
   }
-  salvarLocal(STORAGE.profile, { nome, email });
+  if(!identityReady)return; profileState={ ...profileState, nome }; scheduleSave();
   const status = document.getElementById('userStatus');
-  if (status) status.textContent = `Perfil de ${nome} salvo neste aparelho.`;
-}
-
-function salvarCaixinhaVermelha() {
-  if (!exigirAdmin()) return;
-  const novoTexto = document.getElementById('caixinhaInput')?.value || '';
-  atualizarCaixinhaVermelha(novoTexto);
-  alert('Regra salva neste aparelho.');
-}
-
-function limparCaixinhaVermelha() {
-  if (!exigirAdmin()) return;
-  const input = document.getElementById('caixinhaInput');
-  if (input) input.value = '';
-  atualizarCaixinhaVermelha('');
-}
-
-function acionarPainelAdminInteligente(comandoAdmin) {
-  if (!ehAdminMestre()) return 'Acesso negado: perfil administrador necessário.';
-  atualizarCaixinhaVermelha(comandoAdmin);
-  return `Regra aplicada neste aparelho: “${comandoAdmin}”.`;
-}
-
-function enviarComandoAdmin() {
-  if (!exigirAdmin()) return;
-  const input = document.getElementById('comandoAdminInput');
-  const comando = input ? input.value.trim() : '';
-  if (!comando) {
-    alert('Digite uma regra antes de processá-la.');
-    return;
-  }
-  const resultado = acionarPainelAdminInteligente(comando);
-  const caixinhaInput = document.getElementById('caixinhaInput');
-  if (caixinhaInput) caixinhaInput.value = comando;
-  const aviso = document.getElementById('adminStatusAlert');
-  if (aviso) aviso.textContent = 'A regra vale neste aparelho; não foi publicada globalmente.';
-  alert(resultado);
+  if (status) status.textContent = identityMode==='account' ? `Perfil de ${nome} em backup local; sincronização pendente.` : `Perfil de ${nome} salvo neste aparelho.`;
 }
 
 function limparMemoriaLocal() {
+  if(!identityReady) return;
+  const atual=conversations.find(c=>c.id===currentChatId),nome=atual?.name||'Conversa atual';
+  if(!confirm(`Apagar todas as mensagens de “${nome}”? As outras conversas não serão alteradas. Esta ação não pode ser desfeita.`)) return;
   chatHistory = [];
-  localStorage.removeItem(STORAGE.history);
+  scheduleSave();
+  void persistAll(identityEpoch);
   const chatBox = document.getElementById('chat-box');
   if (chatBox) chatBox.replaceChildren();
 }
 
 function obterJogadorAtual() {
-  let id = localStorage.getItem(STORAGE.playerId);
+  let id = playerState || (identityMode==='guest' ? localStorage.getItem(identityStorageKey(STORAGE.playerId)) : null);
   if (!id) {
     id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `dake-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    localStorage.setItem(STORAGE.playerId, id);
+    if(identityMode==='guest') localStorage.setItem(identityStorageKey(STORAGE.playerId), String(id)); playerState=id;
   }
   return { id, nome: obterPerfil().nome || 'Usuário' };
 }
@@ -281,6 +460,8 @@ function acompanharSala(codigo) {
 }
 
 async function criarSalaMultiplayer() {
+  if(!identityReady) return;
+  if(!identityReady) return;
   if (currentSalaId) {
     alert(`Você já está na sala ${currentSalaId}.`);
     return;
@@ -309,6 +490,8 @@ async function criarSalaMultiplayer() {
 }
 
 async function entrarSalaMultiplayer() {
+  if(!identityReady) return;
+  if(!identityReady) return;
   const input = document.getElementById('codigoSalaInput');
   const codigo = input ? input.value.trim().toUpperCase() : '';
   if (!codigo) {
@@ -340,6 +523,8 @@ async function entrarSalaMultiplayer() {
 }
 
 async function sairMultiplayer() {
+  if(!identityReady) return;
+  if(!identityReady) return;
   if (!currentSalaId) {
     atualizarStatusSala('Status: Fora de uma sala multiplayer.');
     return;
@@ -369,50 +554,53 @@ async function sairMultiplayer() {
   }
 }
 
-function enviarMensagemProativa() {
-  return 'E aí! O Dake apareceu aqui para saber se você quer criar um projeto novo hoje.';
+function armarIdeiaProativa(){
+  if(proactiveTimer)clearTimeout(proactiveTimer); proactiveTimer=null;
+  if(!identityReady||settingsState.proactiveIdeasEnabled===false||proactiveBusy||document.hidden)return;
+  const last=Number(settingsState.proactiveIdeaLastAt||0),cooldown=Math.max(0,PROACTIVE_COOLDOWN_MS-(Date.now()-last));
+  proactiveTimer=setTimeout(()=>{void enviarMensagemProativa('inatividade');},Math.max(PROACTIVE_IDLE_MS,cooldown));
+}
+function armProactiveIdeaTimer(){armarIdeiaProativa();}
+function registrarAtividadeProativa(){if(!proactiveBusy)armProactiveIdeaTimer();}
+function instalarGatilhosProativos(){
+  if(proactiveListenersInstalled)return; proactiveListenersInstalled=true;
+  ['pointerdown','keydown','touchstart'].forEach(eventName=>document.addEventListener(eventName,registrarAtividadeProativa,{passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(!identityReady||settingsState.proactiveIdeasEnabled===false)return;if(document.hidden){if(proactiveTimer)clearTimeout(proactiveTimer);proactiveTimer=null;void enviarMensagemProativa('ausencia');}else registrarAtividadeProativa();});
+}
+function falarIdeiaProativa(texto){
+  if(settingsState.autonomousSpeechEnabled===false)return;
+  if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance){audioStatus('A ideia foi salva no chat; fala em voz alta indisponível neste navegador.');return;}
+  if(window.speechSynthesis.speaking||window.speechSynthesis.pending){audioStatus('A ideia foi salva no chat; outra fala já está em andamento.');return;}
+  const textoLimpo=textoSemEmojis(texto);if(!textoLimpo)return;
+  const utterance=new SpeechSynthesisUtterance(textoLimpo);utterance.lang='pt-BR';utterance.onstart=()=>audioStatus('O Dake está falando uma ideia de projeto.');utterance.onend=()=>audioStatus('Ideia falada e salva em “Ideias do Dake”.');utterance.onerror=()=>audioStatus('A ideia está salva em “Ideias do Dake”; o navegador interrompeu a fala.');
+  try{window.speechSynthesis.speak(utterance);if(document.hidden)audioStatus('Ideia salva; tentando falar em segundo plano. O navegador pode suspender o áudio.');}catch(e){audioStatus('Ideia salva em “Ideias do Dake”; não foi possível iniciar o áudio.');}
+}
+async function enviarMensagemProativa(motivo='inatividade'){
+  if(!identityReady||settingsState.proactiveIdeasEnabled===false||proactiveBusy)return;
+  if(enviandoMensagem){armProactiveIdeaTimer();return;}
+  if(typeof window.dakeGerarIdeiaProativa!=='function'){armProactiveIdeaTimer();return;}
+  const last=Number(settingsState.proactiveIdeaLastAt||0);if(Date.now()-last<PROACTIVE_COOLDOWN_MS){armProactiveIdeaTimer();return;}
+  proactiveBusy=true;const epoch=identityEpoch,status=document.getElementById('userStatus');if(status)status.textContent='O Dake está criando uma ideia de projeto…';audioStatus('O Dake está pensando em uma ideia de projeto.');
+  try{
+    const idea=String(await window.dakeGerarIdeiaProativa(motivo)||'').trim();if(epoch!==identityEpoch||!identityReady||settingsState.proactiveIdeasEnabled===false)return;if(!idea)throw new Error('A IA retornou uma ideia vazia.');
+    saveCurrentConversation();let ideasChat=conversations.find(c=>c.id==='dake-ideas');if(!ideasChat){ideasChat={id:'dake-ideas',name:'Ideias do Dake',history:[]};conversations.unshift(ideasChat);}if(!Array.isArray(ideasChat.history))ideasChat.history=[];
+    const intro=motivo==='ausencia'?'Uma ideia de projeto que pensei enquanto você estava fora:':'Uma ideia de projeto para você:';
+    const item={sender:'Dake',text:`${intro}\n\n${idea}`,type:'bot',createdAt:new Date().toISOString()};ideasChat.history.push(item);
+    settingsState={...settingsState,proactiveIdeaLastAt:Date.now()};
+    if(motivo==='ausencia'||document.hidden){currentChatId=ideasChat.id;chatHistory=ideasChat.history;applyState();}
+    renderChatList();scheduleSave();void persistAll(epoch);if(status)status.textContent='Nova ideia salva em “Ideias do Dake”.';falarIdeiaProativa(item.text);
+  }catch(e){if(epoch===identityEpoch){console.warn('Ideia proativa indisponível:',e);if(status)status.textContent='Não foi possível gerar uma ideia agora; o Dake tentará novamente mais tarde.';}}
+  finally{if(epoch===identityEpoch){proactiveBusy=false;armProactiveIdeaTimer();}}
 }
 
 function obterTextoSobre() {
   return 'Sobre o Dake\n\nEsta IA foi pensada para companhia, diversão, conversa e ideias de projetos.\n\n— Criado por Davi.';
 }
 
-function inicializarApp() {
-  const perfil = carregarLocal(STORAGE.profile, {});
-  const nomeInput = document.getElementById('nomeInput');
-  const emailInput = document.getElementById('emailInput');
-  if (nomeInput && perfil.nome) nomeInput.value = perfil.nome;
-  if (emailInput && perfil.email) emailInput.value = perfil.email;
-  const configuracoes = carregarLocal(STORAGE.settings, null);
-  if (configuracoes) {
-    const chaves = {
-      persCarinhosa: 'personalidade_carinhosa',
-      persComediante: 'personalidade_comediante',
-      persLudica: 'personalidade_ludica',
-      persNormal: 'personalidade_normal'
-    };
-    Object.entries(chaves).forEach(([id, chave]) => {
-      const checkbox = document.getElementById(id);
-      if (checkbox) checkbox.checked = Boolean(configuracoes[chave]);
-    });
-  }
-  atualizarCaixinhaVermelha(caixinhaVermelhaText);
-  const salvo = Array.isArray(chatHistory) ? chatHistory : [];
-  chatHistory = salvo;
-  const chatBox = document.getElementById('chat-box');
-  if (chatBox) {
-    chatBox.replaceChildren();
-    chatHistory.forEach(desenharMensagem);
-  }
-  const aviso = document.getElementById('adminStatusAlert');
-  if (aviso) aviso.textContent = 'As regras do painel são armazenadas neste aparelho.';
-}
+function inicializarApp() { removerInterfaceAdminLegada(); ensureProactiveControls(); instalarGatilhosProativos(); const clearButton=document.querySelector('button[onclick="limparMemoriaLocal()"]');if(clearButton)clearButton.textContent='Limpar conversa atual';setLocked(true); showEntryGate(true); setStatus('Aguardando resolução segura da sessão Firebase…'); }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', inicializarApp, { once: true });
-} else {
-  inicializarApp();
-}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicializarApp, { once: true }); else inicializarApp();
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(error => console.warn('Instalação nativa indisponível neste contexto.', error))); }
 </script>
 <script type="module">
   // App modular próprio para IA; o Firebase compat/Firestore existente permanece inalterado.
@@ -438,6 +626,7 @@ if (document.readyState === 'loading') {
   const ai = getAI(appIA, { backend: new GoogleAIBackend() });
 
   window.dakeEnviarParaGemini = async function(textoAtual) {
+    const epoch=identityEpoch;
     const perfil = typeof obterPerfil === 'function' ? obterPerfil() : { nome: 'Usuário' };
     const instrucao = `${gerarPromptSistema()}
 Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentido. Mantenha as regras e a personalidade acima.`;
@@ -458,10 +647,36 @@ Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentid
     if (turnos.length && turnos[turnos.length - 1].role === 'user') {
       mensagem = turnos.pop().parts[0].text + '\n' + mensagem;
     }
-    const modeloIA = getGenerativeModel(ai, { model: 'gemini-3.5-flash-lite', systemInstruction: instrucao });
+    const modeloIA = getGenerativeModel(ai, { model: 'gemini-2.5-flash-lite', systemInstruction: instrucao });
     const chat = modeloIA.startChat({ history: turnos });
     const result = await chat.sendMessage(mensagem);
+    if(epoch!==identityEpoch) throw new Error('Identidade alterada; resposta descartada.');
     return result.response.text();
+  };
+
+  window.dakeAtualizarLembrancas = async function(mensagemUsuario,respostaDake,lembrancasAtuais='') {
+    const epoch=identityEpoch;
+    const model=getGenerativeModel(ai,{model:'gemini-2.5-flash-lite',systemInstruction:'Atualize as lembranças pessoais persistentes do Dake em português do Brasil. Use apenas informações que o usuário revelou ou confirmou explicitamente. Registre fatos úteis e relativamente estáveis sobre conversas, personalidade, gostos, preferências e projetos em andamento. Não invente, não deduza como fato e não inclua senhas, códigos, chaves, dados de pagamento ou detalhes sensíveis passageiros. Preserve lembranças atuais, a menos que a nova fala as corrija ou atualize. Retorne somente a lista curta atualizada, uma por linha, sem introdução.'});
+    const prompt=`LEMBRANÇAS ATUAIS (editáveis pelo usuário):\n${String(lembrancasAtuais||'(nenhuma)')}\n\nNOVA TROCA:\nUsuário: ${String(mensagemUsuario||'')}\nDake: ${String(respostaDake||'')}\n\nAtualize a lista apenas se houver informação nova e útil para personalizar conversas futuras. Se não houver, devolva as lembranças atuais sem alterações. O usuário pode editar ou apagar esta lista.`;
+    const result=await model.generateContent(prompt);if(epoch!==identityEpoch)return String(lembrancasAtuais||'');return result.response.text().trim();
+  };
+
+  window.dakeGerarIdeiaProativa = async function(motivo='inatividade') {
+    const epoch=identityEpoch;
+    const perfil=typeof obterPerfil==='function'?obterPerfil():{nome:'Usuário'};
+    const instrucao=`${gerarPromptSistema()}\nVocê também pode iniciar ideias de projeto de modo proativo. Seja específico, gentil e não pressione o usuário.`;
+    const historico=[...(typeof window.dakeGetChatHistory==='function'?window.dakeGetChatHistory():[]),...(typeof window.dakeGetIdeaHistory==='function'?window.dakeGetIdeaHistory():[])]
+      .filter(item=>item&&(item.type==='user'||item.type==='bot')&&typeof item.text==='string'&&item.text.trim())
+      .slice(-30).map(item=>({role:item.type==='user'?'user':'model',parts:[{text:item.text}]}));
+    const turnos=[];
+    for(const item of historico){if(!turnos.length&&item.role!=='user')continue;const anterior=turnos[turnos.length-1];if(anterior&&anterior.role===item.role)anterior.parts[0].text+='\n'+item.parts[0].text;else turnos.push(item);}
+    const modeloIA=getGenerativeModel(ai,{model:'gemini-2.5-flash-lite',systemInstruction:instrucao});
+    const chat=modeloIA.startChat({history:turnos});
+    const contexto=motivo==='ausencia'?'A pessoa acabou de sair da aba e verá a resposta quando voltar.':'A pessoa está há alguns minutos sem interagir com o app.';
+    const prompt=`${contexto} Use o histórico recente para criar UMA ideia de projeto original, prática e adequada ao perfil de ${perfil.nome||'Usuário'}. Responda em português do Brasil com: título curto, objetivo, por que pode ser interessante e três primeiros passos simples. Não responda apenas pedindo que a pessoa volte ou converse; entregue uma ideia completa que ela possa aceitar, adaptar ou recusar. Evite repetir ideias já presentes no histórico.`;
+    const result=await chat.sendMessage(prompt);
+    if(epoch!==identityEpoch)throw new Error('Identidade alterada; ideia descartada.');
+    return result.response.text().trim();
   };
 </script>
 </body>
