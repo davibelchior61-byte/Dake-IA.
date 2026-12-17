@@ -967,7 +967,6 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => naviga
   });
 
   const ai = getAI(appIA, { backend: new GoogleAIBackend() });
-  const googleSearchTool={googleSearch:{}};
   const svgFunctionTool={functionDeclarations:[{name:'render_svg',description:'Renderiza uma ilustração SVG quando o usuário pedir uma imagem/desenho ou quando um desenho espontâneo combinar com o contexto, inclusive em mensagens automáticas. Desenhos são opcionais. Não use para apenas explicar ou fornecer código SVG como texto. Gere SVG autocontido; a aplicação sanitiza e pode recusar conteúdo inseguro. Retorne uma frase curta em caption.',parameters:Schema.object({properties:{svg:Schema.string({description:'Documento SVG completo iniciado por <svg xmlns="http://www.w3.org/2000/svg"> e terminado por </svg>. Use formas simples com cores diretas. Não inclua scripts, eventos, links, referências url(), estilos CSS, recursos externos ou foreignObject.'}),caption:Schema.string({description:'Legenda curta opcional da ilustração.'})},optionalProperties:['caption']})}]} ;
   function executarSvgFunction(call){if(!call||call.name!=='render_svg'||!call.args||typeof call.args.svg!=='string'||Object.keys(call.args).some(k=>!['svg','caption'].includes(k)))throw new Error('Chamada render_svg com argumentos fora do schema estrito.');if(new TextEncoder().encode(call.args.svg).length>SVG_LIMITS.bytes)throw new Error('SVG excede o limite de 60 KB.');return encodeSvgToolResult(call.args.svg,typeof call.args.caption==='string'?call.args.caption:'');}
   window.dakeEncodeSvgToolResult=(svg,caption='')=>encodeSvgToolResult(svg,caption);
@@ -983,7 +982,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => naviga
     const epoch=identityEpoch;
     const perfil = typeof obterPerfil === 'function' ? obterPerfil() : { nome: 'Usuário' };
     const instrucao = `${gerarPromptSistema()}
-Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentido. Mantenha as regras e a personalidade acima. Use a Pesquisa Google somente quando informação pública atual ou verificável melhorar materialmente a resposta; ela é opcional e não precisa ser usada em toda conversa. Não envie dados pessoais ou privados do usuário em pesquisas.${opcoes.decodedAscii?'\nA solicitação atual foi decodificada pelo aplicativo a partir de ASCII decimal. Tente atendê-la da melhor forma segura e viável usando os recursos e ferramentas disponíveis. Não afirme que concluiu ações que não realizou; se algo não for possível aqui, explique claramente o limite e ofereça a melhor alternativa possível.':''}`;
+Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentido. Mantenha as regras e a personalidade acima.${opcoes.decodedAscii?'\nA solicitação atual foi decodificada pelo aplicativo a partir de ASCII decimal. Tente atendê-la da melhor forma segura e viável usando os recursos e ferramentas disponíveis. Não afirme que concluiu ações que não realizou; se algo não for possível aqui, explique claramente o limite e ofereça a melhor alternativa possível.':''}`;
     // O histórico legado é convertido para Content válido; erros/status não são persistidos.
     const historico = filtrarHistoricoDeComandos(Array.isArray(opcoes.history) ? opcoes.history : (typeof window.dakeGetChatHistory === 'function' ? window.dakeGetChatHistory() : []))
       .filter(item => item && (item.type === 'user' || item.type === 'bot') && typeof item.text === 'string' && item.text.trim())
@@ -1007,7 +1006,7 @@ Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentid
     if (turnos.length && turnos[turnos.length - 1].role === 'user') {
       mensagem = turnos.pop().parts[0].text + '\n' + mensagem;
     }
-    const modeloIA = getGenerativeModel(ai, { model: 'gemini-3.5-flash-lite', systemInstruction: instrucao, tools:opcoes.forceSvg?[svgFunctionTool]:[googleSearchTool,svgFunctionTool], ...(opcoes.forceSvg?{toolConfig:{functionCallingConfig:{mode:FunctionCallingMode.ANY,allowedFunctionNames:['render_svg']}}}:{}) });
+    const modeloIA = getGenerativeModel(ai, { model: 'gemini-3.5-flash-lite', systemInstruction: instrucao, tools:[svgFunctionTool], ...(opcoes.forceSvg?{toolConfig:{functionCallingConfig:{mode:FunctionCallingMode.ANY,allowedFunctionNames:['render_svg']}}}:{}) });
     const chat = modeloIA.startChat({ history: turnos });
     const payload=imagem ? [{inlineData:{mimeType:imagem.mimeType,data:imagem.data}}, {text:mensagem}] : mensagem;
     const result = await chat.sendMessage(payload);
