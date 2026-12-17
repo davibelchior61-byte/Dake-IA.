@@ -88,7 +88,7 @@ input::placeholder,textarea::placeholder{color:#918a81;opacity:1}.checkbox-group
 <nav class="tabs" id="primaryTabs" aria-label="Navegação principal">
 <button class="tab-btn active" onclick="switchTab('chatTab', event)">◉ &nbsp; Chat</button>
 <button class="tab-btn" onclick="switchTab('memoryTab', event)">✎ &nbsp; Lembranças e instruções</button>
-<button class="tab-btn" onclick="switchTab('configTab', event)">✳ &nbsp; Personalidades & Regras</button>
+<button class="tab-btn" onclick="switchTab('configTab', event)">✳ &nbsp; Configurações</button>
 <button class="tab-btn" onclick="switchTab('multiplayerTab', event)">◎ &nbsp; Multiplayer</button>
 <button class="tab-btn" onclick="switchTab('adminTab', event)">⚙ &nbsp; Painel Admin Mestre</button>
 <button class="tab-btn" onclick="switchTab('sobreTab', event)">ⓘ &nbsp; Sobre o Dake</button>
@@ -163,6 +163,7 @@ input::placeholder,textarea::placeholder{color:#918a81;opacity:1}.checkbox-group
 <button id="saveMemoriesButton" class="memory-save" type="button" onclick="salvarMemoriasInstrucoes()">Salvar alterações</button>
 </div>
 <div id="configTab" class="tab-content">
+<h2>Configurações</h2>
 <h2>Personalidades ativas</h2>
 <p style="color:var(--muted)">Escolha o tom e o estilo das conversas.</p>
 <div class="checkbox-group">
@@ -335,7 +336,7 @@ function clearRendered() {
   const box=document.getElementById('chat-box'); if(box) box.replaceChildren();
   ['nomeInput','userInput'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   ['persCarinhosa','persComediante','persLudica','persNormal'].forEach(id=>{const e=document.getElementById(id);if(e)e.checked=true;});
-  ['proactiveRepliesEnabled','autonomousSpeechEnabled'].forEach(id=>{const e=document.getElementById(id);if(e)e.checked=true;});
+  const messages=document.getElementById('proactiveRepliesEnabled'),speech=document.getElementById('autonomousSpeechEnabled');if(messages)messages.checked=true;if(speech)speech.checked=false;
 }
 function localRead(key, fallback) { return carregarLocal(key,fallback); }
 // Compatibilidade restrita ao visitante: chaves legadas sem sufixo nunca são consultadas por conta UID.
@@ -412,9 +413,9 @@ function ensureProactiveControls(){
   const heading=document.createElement('h3'); heading.textContent='Iniciativa do Dake';
   const description=document.createElement('p'); description.textContent='O Dake pode enviar mensagens contextuais em todas as conversas com histórico relevante, a cada 10–25 segundos aleatórios, enquanto esta aba estiver visível e ativa. Frequência elevada consome sua cota de IA; a geração pausa quando o navegador suspende esta aba.';
   box.append(heading,description);
-  const addToggle=(id,text)=>{const label=document.createElement('label');label.style.display='flex';label.style.alignItems='center';label.style.gap='9px';label.style.margin='12px 0';label.style.cursor='pointer';const input=document.createElement('input');input.type='checkbox';input.id=id;input.checked=true;input.addEventListener('change',salvarConfiguracoes);label.append(input,document.createTextNode(text));box.appendChild(label);};
+  const addToggle=(id,text,checked=true)=>{const label=document.createElement('label');label.style.display='flex';label.style.alignItems='center';label.style.gap='9px';label.style.margin='12px 0';label.style.cursor='pointer';const input=document.createElement('input');input.type='checkbox';input.id=id;input.checked=checked;input.addEventListener('change',salvarConfiguracoes);label.append(input,document.createTextNode(text));box.appendChild(label);};
   addToggle('proactiveRepliesEnabled','Permitir mensagens automáticas em todos os chats (10–25 s)');
-  addToggle('autonomousSpeechEnabled','Falar as ideias em voz alta automaticamente');
+  addToggle('autonomousSpeechEnabled','Falar automaticamente as mensagens automáticas',false);
   const profile=tab.querySelector('.profile-section'); tab.insertBefore(box,profile||null);
 }
 function applyState(){
@@ -423,7 +424,7 @@ function applyState(){
   const memories=document.getElementById('memoriesInput'),instructions=document.getElementById('instructionsInput');if(memories)memories.value=settingsState.lembrancasDake||'';if(instructions)instructions.value=settingsState.instrucoesDake||'';
   const map={persCarinhosa:'personalidade_carinhosa',persComediante:'personalidade_comediante',persLudica:'personalidade_ludica',persNormal:'personalidade_normal'};
   Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el&&Object.prototype.hasOwnProperty.call(settingsState,key))el.checked=!!settingsState[key];});
-  const ideas=document.getElementById('proactiveRepliesEnabled'),speech=document.getElementById('autonomousSpeechEnabled');if(ideas)ideas.checked=settingsState.proactiveRepliesEnabled!==false;if(speech)speech.checked=settingsState.autonomousSpeechEnabled!==false;
+  const ideas=document.getElementById('proactiveRepliesEnabled'),speech=document.getElementById('autonomousSpeechEnabled');if(ideas)ideas.checked=settingsState.proactiveRepliesEnabled!==false;if(speech)speech.checked=settingsState.automaticSpeechOptIn===true;
   const box=document.getElementById('chat-box');if(box){box.replaceChildren();chatHistory.forEach(desenharMensagem);}
   renderChatList();
 }
@@ -690,9 +691,9 @@ function salvarConfiguracoes() {
     personalidade_normal: Boolean(document.getElementById('persNormal')?.checked),
     voz_ativada: true,
     proactiveRepliesEnabled: Boolean(document.getElementById('proactiveRepliesEnabled')?.checked),
-    autonomousSpeechEnabled: Boolean(document.getElementById('autonomousSpeechEnabled')?.checked)
+    automaticSpeechOptIn: Boolean(document.getElementById('autonomousSpeechEnabled')?.checked)
   };
-  if(!identityReady)return; settingsState=configuracoes; scheduleSave(); if(!settingsState.proactiveRepliesEnabled){proactiveGeneration++;limparTimersProativos();}else armProactiveTimers();
+  if(!identityReady)return; settingsState=configuracoes; if(!settingsState.automaticSpeechOptIn)interromperFalaDeIdeia(); scheduleSave(); if(!settingsState.proactiveRepliesEnabled){proactiveGeneration++;limparTimersProativos();}else armProactiveTimers();
   const status = document.getElementById('userStatus');
   if (status) status.textContent = identityMode==='account' ? 'Preferências em backup local; sincronização pendente.' : 'Preferências salvas neste aparelho.';
 }
@@ -810,7 +811,7 @@ function interromperFalaDeIdeia(){
 }
 function falarIdeiaProativa(texto){
   if(document.hidden||!document.getElementById('chatTab')?.classList.contains('active'))return;
-  if(settingsState.autonomousSpeechEnabled===false)return;
+  if(settingsState.automaticSpeechOptIn!==true)return;
   if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
   if(window.speechSynthesis.speaking||window.speechSynthesis.pending)return;
   const textoLimpo=textoSemEmojis(texto);if(!textoLimpo)return;
