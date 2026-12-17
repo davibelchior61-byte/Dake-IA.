@@ -164,6 +164,7 @@ input::placeholder,textarea::placeholder{color:#918a81;opacity:1}.checkbox-group
 </div>
 <div id="configTab" class="tab-content">
 <h2>Configurações</h2>
+<div class="info-box" style="margin:18px 0"><h3>Comandos do chat</h3><p>Digite um comando exatamente como aparece (espaços antes/depois são ignorados). Estes comandos são locais e não são enviados à IA.</p><div id="commandHelp"></div></div>
 <h2>Personalidades ativas</h2>
 <p style="color:var(--muted)">Escolha o tom e o estilo das conversas.</p>
 <div class="checkbox-group">
@@ -293,6 +294,13 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 function limparImagemSelecionada(){imagemSelecionada=null;imagemSelecionadaChatId=null;imagemSelecionadaIdentityEpoch=null;const input=document.getElementById('imageInput'),preview=document.getElementById('imagePreview'),thumb=document.getElementById('imagePreviewThumb');if(input)input.value='';if(thumb){if(thumb.src.startsWith('blob:'))URL.revokeObjectURL(thumb.src);thumb.removeAttribute('src');}if(preview)preview.hidden=true;}
 function removerImagemSelecionada(){limparImagemSelecionada();const status=document.getElementById('imageStatus');if(status)status.textContent='Imagem removida. A foto não fica salva no histórico.';}
 function selecionarImagem(event){const file=event.target.files?.[0];if(!file)return;const requestIdentityEpoch=identityEpoch,requestChatId=currentChatId;const status=document.getElementById('imageStatus');const validTypes=['image/jpeg','image/png','image/webp'];if(!validTypes.includes(file.type)){limparImagemSelecionada();if(status)status.textContent='Formato não suportado. Escolha JPEG, PNG ou WebP.';return;}if(file.size<=0||file.size>MAX_IMAGE_BYTES){limparImagemSelecionada();if(status)status.textContent='A imagem precisa ter até 8 MB.';return;}const reader=new FileReader();reader.onerror=()=>{if(requestIdentityEpoch===identityEpoch&&requestChatId===currentChatId){limparImagemSelecionada();if(status)status.textContent='Não foi possível ler a imagem.';}};reader.onload=()=>{if(requestIdentityEpoch!==identityEpoch||requestChatId!==currentChatId)return;if(typeof reader.result!=='string'||!reader.result.startsWith(`data:${file.type};base64,`)){limparImagemSelecionada();if(status)status.textContent='Não foi possível validar a imagem.';return;}limparImagemSelecionada();imagemSelecionada={mimeType:file.type,data:reader.result.split(',')[1],name:file.name,size:file.size};imagemSelecionadaChatId=requestChatId;imagemSelecionadaIdentityEpoch=requestIdentityEpoch;const preview=document.getElementById('imagePreview'),thumb=document.getElementById('imagePreviewThumb'),name=document.getElementById('imagePreviewName');if(thumb)thumb.src=URL.createObjectURL(file);if(name)name.textContent=`${file.name} · ${(file.size/1024/1024).toFixed(2)} MB`;if(preview)preview.hidden=false;if(status)status.textContent='Imagem selecionada. Será enviada ao Gemini para análise e não será armazenada no histórico nem nas conversas.';};reader.readAsDataURL(file);}
+const LOCAL_COMMANDS=['#DAKE:AUTO:ON','#DAKE:AUTO:OFF','#DAKE:VOZ:ON','#DAKE:VOZ:OFF','#DAKE:PARAR:VOZ','#DAKE:DESENHAR'];
+const ASCII_COMMAND_PREFIX='#DAKE:ASCII:';
+function decodeAsciiCommand(text){const raw=String(text||'').trim();if(!raw.startsWith(ASCII_COMMAND_PREFIX))return{matched:false,text:'',error:''};const data=raw.slice(ASCII_COMMAND_PREFIX.length).trim();if(!data)return{matched:true,text:'',error:'inclua os números ASCII separados por vírgula'};if(data.length>2048)return{matched:true,text:'',error:'código muito longo (limite de 512 caracteres decodificados)'};const parts=data.split(',').map(x=>x.trim());if(parts.length>512)return{matched:true,text:'',error:'mais de 512 valores'};if(parts.some(x=>!/^\d{1,3}$/.test(x)))return{matched:true,text:'',error:'use apenas valores decimais de 0 a 127, separados por vírgula'};const values=parts.map(Number);if(values.some(n=>n<32||n>126))return{matched:true,text:'',error:'são aceitos somente caracteres ASCII imprimíveis, de 32 a 126'};return{matched:true,text:String.fromCharCode(...values),error:''};}
+function isLocalCommand(text){const raw=String(text||'').trim();return LOCAL_COMMANDS.includes(raw)||raw.startsWith(ASCII_COMMAND_PREFIX);}
+const LOCAL_COMMAND_CONFIRMATIONS=new Set(['Mensagens automáticas ativadas.','Mensagens automáticas desativadas.','Fala automática ativada.','Fala automática desativada.','Fala atual cancelada.']);
+function filtrarHistoricoDeComandos(items){const filtered=[];for(const item of Array.isArray(items)?items:[]){if(!item)continue;const raw=String(item.text||'').trim();if(item.type==='bot'&&LOCAL_COMMAND_CONFIRMATIONS.has(raw))continue;if(item.type==='user'){if(raw==='#DAKE:DESENHAR'){filtered.push({...item,text:'O usuário pediu um desenho usando a ferramenta SVG.'});continue;}const ascii=typeof item.asciiDecoded==='string'?{matched:true,text:item.asciiDecoded,error:''}:decodeAsciiCommand(raw);if(ascii.matched){if(!ascii.error)filtered.push({...item,text:`Pedido decodificado do código ASCII: ${ascii.text}`});continue;}if(LOCAL_COMMANDS.includes(raw))continue;}filtered.push(item);}return filtered;}
+function ensureCommandHelp(){const host=document.getElementById('commandHelp');if(!host||host.childElementCount)return;const descriptions=['Ativa mensagens automáticas conforme as configurações.','Desativa mensagens automáticas.','Ativa somente a fala automática das mensagens automáticas.','Desativa somente a fala automática.','Cancela qualquer fala em andamento, manual ou automática.','Pede um desenho à IA pela ferramenta SVG.','Converta cada letra/número em seu valor ASCII decimal e separe os valores por vírgulas; só caracteres imprimíveis (32–126). Exemplo: #DAKE:ASCII:65,66,67 decodifica para ABC.'];const commands=[...LOCAL_COMMANDS,'#DAKE:ASCII:65,66,67'];commands.forEach((cmd,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:9px 0';const code=document.createElement('code');code.textContent=cmd;code.style.cssText='font-family:ui-monospace,monospace;user-select:all';const text=document.createElement('span');text.textContent=descriptions[i];text.style.flex='1';const b=document.createElement('button');b.type='button';b.textContent='Copiar';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cmd);b.textContent='Copiado';}catch(e){const a=document.createElement('textarea');a.value=cmd;document.body.append(a);a.select();document.execCommand('copy');a.remove();b.textContent='Copiado';}setTimeout(()=>b.textContent='Copiar',1200);});row.append(code,text,b);host.append(row);});}
 let speechRecognition = null;
 let recognitionActive = false;
 let memoryRevision = 0, memoryUpdateChain = Promise.resolve();
@@ -419,7 +427,7 @@ function ensureProactiveControls(){
   const profile=tab.querySelector('.profile-section'); tab.insertBefore(box,profile||null);
 }
 function applyState(){
-  ensureProactiveControls();
+  ensureProactiveControls(); ensureCommandHelp();
   const n=document.getElementById('nomeInput');if(n)n.value=profileState.nome||'';
   const memories=document.getElementById('memoriesInput'),instructions=document.getElementById('instructionsInput');if(memories)memories.value=settingsState.lembrancasDake||'';if(instructions)instructions.value=settingsState.instrucoesDake||'';
   const map={persCarinhosa:'personalidade_carinhosa',persComediante:'personalidade_comediante',persLudica:'personalidade_ludica',persNormal:'personalidade_normal'};
@@ -578,14 +586,69 @@ function criarPreviewFerramenta(panel,svg,caption){
 function criarCopiarCodigo(panel,codeText){const code=document.createElement('code');code.className='svg-code';code.textContent=codeText;panel.appendChild(code);const b=document.createElement('button');b.type='button';b.className='svg-copy';b.textContent='Copiar código SVG';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeText);b.textContent='Copiado!';}catch(e){const area=document.createElement('textarea');area.value=codeText;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();b.textContent='Copiado!';}setTimeout(()=>b.textContent='Copiar código SVG',1400);});panel.appendChild(b);}
 
 
+function sanitizarMetadadosBusca(meta, resposta='') {
+  if(!meta||typeof meta!=='object')return null;
+  const normalized=meta.version===1&&Array.isArray(meta.sources),sources=[],indices=new Map();
+  const rawSources=normalized?meta.sources:(Array.isArray(meta.groundingChunks)?meta.groundingChunks:[]);
+  for(const [i,chunk] of rawSources.entries()){
+    const uriValue=normalized?chunk?.uri:chunk?.web?.uri;if(typeof uriValue!=='string')continue;
+    let uri;try{uri=new URL(uriValue);if(uri.protocol!=='https:')continue;}catch(e){continue;}
+    const title=normalized?chunk?.title:chunk?.web?.title;
+    indices.set(i,sources.length);sources.push({title:String(title||uri.hostname).slice(0,300),uri:uri.href});
+  }
+  const supports=[];
+  const rawSupports=normalized?(Array.isArray(meta.supports)?meta.supports:[]):(Array.isArray(meta.groundingSupports)?meta.groundingSupports:[]);
+  for(const item of rawSupports){
+    const start=normalized?item?.start:item?.segment?.startIndex,end=normalized?item?.end:item?.segment?.endIndex;
+    if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<=start||end>String(resposta).length)continue;
+    const inputIndices=normalized?item?.sourceIndices:item?.groundingChunkIndices;
+    const sourceIndices=[...new Set((Array.isArray(inputIndices)?inputIndices:[]).map(i=>indices.get(i)).filter(Number.isInteger))];
+    if(sourceIndices.length)supports.push({start,end,sourceIndices});
+  }
+  const html=normalized?(typeof meta.searchEntryPointHtml==='string'?meta.searchEntryPointHtml:''):(typeof meta.searchEntryPoint?.renderedContent==='string'?meta.searchEntryPoint.renderedContent:'');
+  const rawQueries=normalized?meta.googleSearchQueries:meta.webSearchQueries;
+  const googleSearchQueries=(Array.isArray(rawQueries)?rawQueries:[]).filter(x=>typeof x==='string').map(x=>x.slice(0,500));
+  if(!sources.length&&!html)return null;
+  return {version:1,sources,supports,googleSearchQueries,searchEntryPointHtml:html};
+}
+function desenharTextoComCitacoes(host,text,grounding){
+  const raw=String(text||''),supports=Array.isArray(grounding?.supports)?grounding.supports:[];
+  let cursor=0;
+  for(const support of supports){
+    if(support.start<cursor||support.end>raw.length)continue;
+    host.appendChild(document.createTextNode(raw.slice(cursor,support.start)));
+    host.appendChild(document.createTextNode(raw.slice(support.start,support.end)));
+    const refs=document.createElement('span');refs.className='grounding-inline-citations';refs.setAttribute('aria-label','Fontes desta afirmação:');
+    for(const index of support.sourceIndices||[]){const source=grounding.sources?.[index];if(!source)continue;const a=document.createElement('a');a.href=source.uri;a.target='_blank';a.rel='noopener noreferrer';a.textContent=`[${index+1}]`;a.title=source.title;refs.append(' ',a);}
+    if(refs.childElementCount)host.appendChild(refs);cursor=support.end;
+  }
+  host.appendChild(document.createTextNode(raw.slice(cursor)));
+}
+function desenharMetadadosBusca(host,grounding){
+  if(!grounding)return;
+  if(typeof grounding.searchEntryPointHtml==='string'&&grounding.searchEntryPointHtml){
+    const widget=document.createElement('div');widget.className='google-search-suggestions';widget.setAttribute('aria-label','Sugestões da Pesquisa Google');widget.style.cssText='display:block;width:100%;margin:12px 0';
+    const shadow=widget.attachShadow({mode:'open'});shadow.innerHTML=grounding.searchEntryPointHtml;host.appendChild(widget);
+  }
+  if(Array.isArray(grounding.sources)&&grounding.sources.length){
+    const section=document.createElement('section');section.className='grounding-source-list';section.setAttribute('aria-label','Fontes consultadas');section.style.cssText='width:100%;margin:12px 0;padding:10px 12px;border:1px solid var(--line,#30333c);border-radius:12px;overflow-wrap:anywhere';
+    const title=document.createElement('strong');title.textContent=`Fontes consultadas (${grounding.sources.length})`;section.appendChild(title);
+    const list=document.createElement('ol');list.style.cssText='margin:6px 0 0;padding-left:22px';
+    grounding.sources.forEach(source=>{if(!source||typeof source.uri!=='string'||typeof source.title!=='string')return;let u;try{u=new URL(source.uri);if(u.protocol!=='https:')return;}catch(e){return;}const li=document.createElement('li'),a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=`${source.title} — ${u.href}`;li.appendChild(a);list.appendChild(li);});
+    section.appendChild(list);host.appendChild(section);
+  }
+}
 function desenharMensagem(item) {
   const chatBox=document.getElementById('chat-box');if(!chatBox)return;
   const isBot=item.type==='bot',responseNumber=isBot?chatBox.querySelectorAll('.message.bot').length+1:0;
   const msgDiv=document.createElement('div');msgDiv.className=`message ${isBot?'bot':'user'}`;
   const sender=document.createElement('strong');sender.textContent=`${String(item.sender||'Dake')}: `;msgDiv.appendChild(sender);
-  const raw=String(item.text||''),toolData=isBot?decodeSvgToolResult(raw):null,svgCode=isBot&&!toolData?extrairCodigoSVG(raw):null,plain=toolData?toolData.text:(svgCode?textoSemCodigoSVG(raw,svgCode):raw);
-  msgDiv.appendChild(document.createTextNode(plain?' '+plain:''));
+  const raw=String(item.text||''),toolData=isBot?decodeSvgToolResult(raw):null,svgCode=isBot&&!toolData?extrairCodigoSVG(raw):null,plain=toolData?toolData.text:(svgCode?textoSemCodigoSVG(raw,svgCode):raw),grounding=isBot?sanitizarMetadadosBusca(item.grounding,plain):null;
+  if(plain)msgDiv.appendChild(document.createTextNode(' '));
+  if(grounding)desenharTextoComCitacoes(msgDiv,plain,grounding);else if(plain)msgDiv.appendChild(document.createTextNode(plain));
+  if(!isBot&&typeof item.asciiDecoded==='string'){const decoded=document.createElement('div');decoded.className='ascii-decoded';decoded.textContent=`Texto decodificado: ${item.asciiDecoded}`;msgDiv.appendChild(decoded);}
   if(toolData||svgCode){const panel=document.createElement('section');panel.className='svg-drawing';panel.setAttribute('aria-label','Ilustração SVG em resposta do bot');criarPreviewFerramenta(panel,toolData?toolData.svg:svgCode,toolData?toolData.caption:'');msgDiv.appendChild(panel);}
+  if(grounding)desenharMetadadosBusca(msgDiv,grounding);
   if(isBot){const speakButton=document.createElement('button');speakButton.type='button';speakButton.className='message-audio';speakButton.textContent='Falar resposta';speakButton.setAttribute('aria-label',`Falar resposta ${responseNumber} do Dake`);speakButton.setAttribute('aria-describedby','audioStatus');speakButton.addEventListener('click',()=>falarResposta(plain,responseNumber));msgDiv.appendChild(speakButton);}
   chatBox.appendChild(msgDiv);chatBox.scrollTop=chatBox.scrollHeight;
 }
@@ -608,8 +671,10 @@ function switchTab(tabId, event) {
   if (event && event.currentTarget) event.currentTarget.classList.add('active');
 }
 
-function appendMessage(sender, text, type = 'user', targetId = currentChatId) {
+function appendMessage(sender, text, type = 'user', targetId = currentChatId, extra = {}) {
   const item = { sender: String(sender || 'Dake'), text: String(text || ''), type, createdAt: new Date().toISOString() };
+  if(type==='user'&&typeof extra.asciiDecoded==='string')item.asciiDecoded=extra.asciiDecoded;
+  if(type==='bot'&&extra.grounding)item.grounding=sanitizarMetadadosBusca(extra.grounding,item.text);
   if(!identityReady) return;
   const target=conversations.find(c=>c.id===targetId); if(!target)return;
   if(targetId===currentChatId){chatHistory.push(item);saveCurrentConversation();desenharMensagem(item);}else{if(!Array.isArray(target.history))target.history=[];target.history.push(item);}
@@ -660,9 +725,22 @@ async function enviarMensagem() {
   const imagem=(imagemSelecionada&&imagemSelecionadaChatId===requestChatId&&imagemSelecionadaIdentityEpoch===epoch)?{...imagemSelecionada}:null;
   if(!texto&&!imagem)return;
   const perfil=obterPerfil();
+  const comando=texto.trim();
+  const asciiCommand=decodeAsciiCommand(comando);
   const textoHistorico=imagem?`${texto?texto+'\n':''}[Imagem enviada para análise — a foto não é armazenada no histórico nem nas conversas.]`:texto;
-  appendMessage(perfil.nome||'Usuário',textoHistorico,'user',requestChatId);
+  appendMessage(perfil.nome||'Usuário',textoHistorico,'user',requestChatId,asciiCommand.matched&&!asciiCommand.error?{asciiDecoded:asciiCommand.text}:{});
   if(input)input.value='';
+  if(asciiCommand.matched&&asciiCommand.error){limparImagemSelecionada();appendMessage('Dake',`Código ASCII inválido: ${asciiCommand.error}.`,'bot',requestChatId);return;}
+  if(LOCAL_COMMANDS.includes(comando) && comando!=='#DAKE:DESENHAR'){
+    if(comando==='#DAKE:AUTO:ON'){const c=document.getElementById('proactiveRepliesEnabled');if(c)c.checked=true;salvarConfiguracoes();}
+    else if(comando==='#DAKE:AUTO:OFF'){const c=document.getElementById('proactiveRepliesEnabled');if(c)c.checked=false;salvarConfiguracoes();}
+    else if(comando==='#DAKE:VOZ:ON'||comando==='#DAKE:VOZ:OFF'){const c=document.getElementById('autonomousSpeechEnabled');if(c)c.checked=comando.endsWith(':ON');salvarConfiguracoes();}
+    else if(comando==='#DAKE:PARAR:VOZ'){pararFala();interromperFalaDeIdeia();}
+    const confirmations={'#DAKE:AUTO:ON':'Mensagens automáticas ativadas.','#DAKE:AUTO:OFF':'Mensagens automáticas desativadas.','#DAKE:VOZ:ON':'Fala automática ativada.','#DAKE:VOZ:OFF':'Fala automática desativada.','#DAKE:PARAR:VOZ':'Fala atual cancelada.'};
+    limparImagemSelecionada();appendMessage('Dake',confirmations[comando]+(imagem?' O anexo não foi analisado porque este comando é local.':'') ,'bot',requestChatId);if(comando==='#DAKE:PARAR:VOZ')audioStatus('Fala atual cancelada.');return;
+  }
+  const forceSvg=comando==='#DAKE:DESENHAR';
+  const requestText=forceSvg?'Crie agora um desenho simples, adequado ao contexto da conversa, usando exclusivamente a ferramenta de desenho SVG. Retorne uma legenda curta e o desenho pela ferramenta render_svg.':asciiCommand.matched?asciiCommand.text:processarMensagem(texto,'normal',imagem);
   limparImagemSelecionada();
   enviandoMensagem=true;
   const sendButton=document.getElementById('sendMessageButton'),pickerButton=document.getElementById('imagePickerButton'),fileInput=document.getElementById('imageInput');
@@ -671,11 +749,12 @@ async function enviarMensagem() {
   const status=document.getElementById('userStatus');if(status)status.textContent='Dake está pensando…';
   try{
     const origem=conversations.find(c=>c.id===requestChatId);
-    const resposta=await window.dakeEnviarParaGemini(processarMensagem(texto,'normal',imagem),{history:Array.isArray(origem?.history)?origem.history.slice():[],chatId:requestChatId},imagem);
+    const resultado=await window.dakeEnviarParaGemini(requestText,{history:filtrarHistoricoDeComandos(origem?.history),chatId:requestChatId,forceSvg,decodedAscii:asciiCommand.matched},imagem);
+    const resposta=typeof resultado==='string'?resultado:String(resultado?.text||'');
     if(epoch!==identityEpoch||!identityReady)return;
     if(!resposta)throw new Error('O modelo retornou uma resposta vazia.');
-    appendMessage('Dake',resposta,'bot',requestChatId);
-    const markerData=decodeSvgToolResult(resposta);void atualizarLembrancasAutomaticamente(texto||'[imagem enviada]',markerData?`[Ilustração SVG renderizada] ${markerData.caption}`:resposta,epoch);
+    appendMessage('Dake',resposta,'bot',requestChatId,{grounding:resultado&&typeof resultado==='object'?resultado.groundingMetadata:null});
+    const markerData=decodeSvgToolResult(resposta);if(!isLocalCommand(texto))void atualizarLembrancasAutomaticamente(forceSvg?'[pedido de desenho]':(asciiCommand.matched?asciiCommand.text:(texto||'[imagem enviada]')),markerData?`[Ilustração SVG renderizada] ${markerData.caption}`:resposta,epoch);
     if(status)status.textContent='';
   }catch(erro){
     console.error('Falha na chamada Firebase AI Logic:',erro);
@@ -840,11 +919,13 @@ async function enviarMensagemProativa(motivo='intervalo',requestedChatId=null){
   const history=chat.history.slice(); proactiveInFlight.add(chatId); proactiveBusy=proactiveInFlight.size>0;
   try{
     const prompt='Envie uma mensagem espontânea curta e natural, apropriada especificamente ao contexto desta conversa. Pode comentar, perguntar algo útil ou dar continuidade ao último assunto; não repita literalmente respostas anteriores nem diga que foi gerada automaticamente. Pode incluir um desenho quando combinar com o contexto, sem obrigatoriedade. Não crie uma ideia de projeto genérica se o assunto não for projeto. Responda em português do Brasil.';
-    const message=String(await window.dakeEnviarParaGemini(prompt,{history,chatId,proactive:true})||'').trim();
+    const resultado=await window.dakeEnviarParaGemini(prompt,{history:filtrarHistoricoDeComandos(history),chatId,proactive:true});
+    const message=(typeof resultado==='string'?resultado:String(resultado?.text||'')).trim();
+    const grounding=resultado&&typeof resultado==='object'?resultado.groundingMetadata:null;
     if(epoch!==identityEpoch||!identityReady||generation!==proactiveGeneration||settingsState.proactiveRepliesEnabled===false||document.hidden||Date.now()<proactivePauseUntil)return;
     const target=conversations.find(c=>c.id===chatId);if(!target)return;
     if(!message)throw new Error('A IA retornou uma mensagem vazia.');
-    appendMessage('Dake',message,'bot',chatId);
+    appendMessage('Dake',message,'bot',chatId,{grounding});
     registrarMensagemAutomatica();
     if(currentChatId===chatId)falarIdeiaProativa(message);
   }catch(e){if(epoch===identityEpoch)console.warn('Mensagem automática indisponível:',e);}
@@ -868,7 +949,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => naviga
   // App modular próprio para IA; o Firebase compat/Firestore existente permanece inalterado.
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
   import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js';
-  import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js';
+  import { getAI, getGenerativeModel, GoogleAIBackend, Schema, FunctionCallingMode } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js';
 
   const configIA = {
     apiKey: 'AIzaSyBPDUvbjozLwRVeVHmynVByaRYuXowrfIQ',
@@ -886,7 +967,8 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => naviga
   });
 
   const ai = getAI(appIA, { backend: new GoogleAIBackend() });
-  const svgFunctionTool={functionDeclarations:[{name:'render_svg',description:'Renderiza uma ilustração SVG quando o usuário pedir uma imagem/desenho ou quando um desenho espontâneo combinar com o contexto, inclusive em mensagens automáticas. Desenhos são opcionais, não obrigatórios. Não use para apenas explicar ou fornecer código SVG como texto. Gere SVG autocontido; a aplicação sanitiza e pode recusar conteúdo inseguro. Retorne uma frase curta em caption.',parameters:Schema.object({properties:{svg:Schema.string({description:'Documento SVG completo iniciado por <svg xmlns="http://www.w3.org/2000/svg"> e terminado por </svg>. Use formas simples com cores diretas. Não inclua scripts, eventos, links, referências url(), estilos CSS, recursos externos ou foreignObject.'}),caption:Schema.string({description:'Legenda curta opcional da ilustração.'})},optionalProperties:['caption']})}]} ;
+  const googleSearchTool={googleSearch:{}};
+  const svgFunctionTool={functionDeclarations:[{name:'render_svg',description:'Renderiza uma ilustração SVG quando o usuário pedir uma imagem/desenho ou quando um desenho espontâneo combinar com o contexto, inclusive em mensagens automáticas. Desenhos são opcionais. Não use para apenas explicar ou fornecer código SVG como texto. Gere SVG autocontido; a aplicação sanitiza e pode recusar conteúdo inseguro. Retorne uma frase curta em caption.',parameters:Schema.object({properties:{svg:Schema.string({description:'Documento SVG completo iniciado por <svg xmlns="http://www.w3.org/2000/svg"> e terminado por </svg>. Use formas simples com cores diretas. Não inclua scripts, eventos, links, referências url(), estilos CSS, recursos externos ou foreignObject.'}),caption:Schema.string({description:'Legenda curta opcional da ilustração.'})},optionalProperties:['caption']})}]} ;
   function executarSvgFunction(call){if(!call||call.name!=='render_svg'||!call.args||typeof call.args.svg!=='string'||Object.keys(call.args).some(k=>!['svg','caption'].includes(k)))throw new Error('Chamada render_svg com argumentos fora do schema estrito.');if(new TextEncoder().encode(call.args.svg).length>SVG_LIMITS.bytes)throw new Error('SVG excede o limite de 60 KB.');return encodeSvgToolResult(call.args.svg,typeof call.args.caption==='string'?call.args.caption:'');}
   window.dakeEncodeSvgToolResult=(svg,caption='')=>encodeSvgToolResult(svg,caption);
   // Classifica somente código curto fornecido manualmente; não produz/renderiza SVG.
@@ -901,12 +983,18 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => naviga
     const epoch=identityEpoch;
     const perfil = typeof obterPerfil === 'function' ? obterPerfil() : { nome: 'Usuário' };
     const instrucao = `${gerarPromptSistema()}
-Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentido. Mantenha as regras e a personalidade acima.`;
+Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentido. Mantenha as regras e a personalidade acima. Use a Pesquisa Google somente quando informação pública atual ou verificável melhorar materialmente a resposta; ela é opcional e não precisa ser usada em toda conversa. Não envie dados pessoais ou privados do usuário em pesquisas.${opcoes.decodedAscii?'\nA solicitação atual foi decodificada pelo aplicativo a partir de ASCII decimal. Tente atendê-la da melhor forma segura e viável usando os recursos e ferramentas disponíveis. Não afirme que concluiu ações que não realizou; se algo não for possível aqui, explique claramente o limite e ofereça a melhor alternativa possível.':''}`;
     // O histórico legado é convertido para Content válido; erros/status não são persistidos.
-    const historico = (Array.isArray(opcoes.history) ? opcoes.history : (typeof window.dakeGetChatHistory === 'function' ? window.dakeGetChatHistory() : []))
+    const historico = filtrarHistoricoDeComandos(Array.isArray(opcoes.history) ? opcoes.history : (typeof window.dakeGetChatHistory === 'function' ? window.dakeGetChatHistory() : []))
       .filter(item => item && (item.type === 'user' || item.type === 'bot') && typeof item.text === 'string' && item.text.trim())
       .slice(opcoes.proactive ? 0 : 0, opcoes.proactive ? undefined : -1)
-      .map(item => ({ role: item.type === 'user' ? 'user' : 'model', parts: [{ text: item.type==='bot'&&decodeSvgToolResult(item.text)?'[Ilustração renderizada pela ferramenta SVG.]':item.text }] }));
+      .map(item => {
+        const svg=item.type==='bot'?decodeSvgToolResult(item.text):null;
+        const baseText=svg?(svg.text.trim()||'[Ilustração renderizada pela ferramenta SVG.]'):item.text;
+        const grounding=item.type==='bot'?sanitizarMetadadosBusca(item.grounding,baseText):null;
+        const sources=grounding?.sources?.length?'\n\nFontes consultadas anteriormente: '+grounding.sources.map(s=>`${s.title} (${s.uri})`).join('; '):'';
+        return {role:item.type==='user'?'user':'model',parts:[{text:baseText+sources}]};
+      });
     // Preserva o histórico local e normaliza mensagens consecutivas de tentativas anteriores.
     const turnos = [];
     for (const item of historico) {
@@ -919,12 +1007,12 @@ Dirija-se ao usuário pelo nome ${perfil.nome || 'Usuário'} quando fizer sentid
     if (turnos.length && turnos[turnos.length - 1].role === 'user') {
       mensagem = turnos.pop().parts[0].text + '\n' + mensagem;
     }
-    const modeloIA = getGenerativeModel(ai, { model: 'gemini-3.5-flash-lite', systemInstruction: instrucao, tools:[svgFunctionTool] });
+    const modeloIA = getGenerativeModel(ai, { model: 'gemini-3.5-flash-lite', systemInstruction: instrucao, tools:opcoes.forceSvg?[svgFunctionTool]:[googleSearchTool,svgFunctionTool], ...(opcoes.forceSvg?{toolConfig:{functionCallingConfig:{mode:FunctionCallingMode.ANY,allowedFunctionNames:['render_svg']}}}:{}) });
     const chat = modeloIA.startChat({ history: turnos });
     const payload=imagem ? [{inlineData:{mimeType:imagem.mimeType,data:imagem.data}}, {text:mensagem}] : mensagem;
     const result = await chat.sendMessage(payload);
     if(epoch!==identityEpoch || !identityReady || !conversations.some(c=>c.id===opcoes.chatId) || (!opcoes.proactive && currentChatId!==opcoes.chatId)) throw new Error('Identidade ou conversa alterada; resposta descartada.');
-    const response=result.response;const calls=typeof response.functionCalls==='function'?(response.functionCalls()||[]):[];const captions=[];let marker='';for(const call of calls){if(call?.name==='render_svg'){marker=executarSvgFunction(call);if(typeof call.args?.caption==='string'&&call.args.caption.trim())captions.push(call.args.caption.trim());}}let text='';try{if(typeof response.text==='function')text=response.text();}catch(e){if(!marker)throw e;}return [text,...captions,marker].filter(Boolean).join('\n\n');
+    const response=result.response;const calls=typeof response.functionCalls==='function'?(response.functionCalls()||[]):[];const captions=[];let marker='';for(const call of calls){if(call?.name==='render_svg'){marker=executarSvgFunction(call);if(typeof call.args?.caption==='string'&&call.args.caption.trim())captions.push(call.args.caption.trim());}}let text='';try{if(typeof response.text==='function')text=response.text();}catch(e){if(!marker)throw e;}return {text:[text,...captions,marker].filter(Boolean).join('\n\n'),groundingMetadata:response.candidates?.[0]?.groundingMetadata||null};
   };
 
   window.dakeAtualizarLembrancas = async function(mensagemUsuario,respostaDake,lembrancasAtuais='') {
