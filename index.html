@@ -495,13 +495,26 @@ function toggleDitado(){
   }catch(e){pararDitado();audioStatus('Não foi possível iniciar o microfone neste navegador.');}
 }
 function textoSemEmojis(texto){return String(texto||'').replace(/[#*0-9]\uFE0F?\u20E3/gu,'').replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0E\uFE0F\u200D\u20E3]/gu,'').replace(/\s{2,}/g,' ').replace(/\s+([.,!?;:])/g,'$1').trim();}
-function falarResposta(texto, numero){
+let falaManualAtual=null, botaoFalaAtual=null;
+function atualizarBotaoFalaManual(ativo){
+  if(!botaoFalaAtual)return;
+  botaoFalaAtual.textContent=ativo?'Parar fala':'Falar resposta';
+  botaoFalaAtual.setAttribute('aria-pressed',String(ativo));
+  botaoFalaAtual.setAttribute('aria-label',ativo?'Parar fala desta resposta':botaoFalaAtual.dataset.originalLabel);
+  if(!ativo)botaoFalaAtual=null;
+}
+function falarResposta(texto, numero, botao=null){
   if(!identityReady){audioStatus('Aguarde a identificação ser concluída.');return;}
   if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance){audioStatus('Leitura em voz alta indisponível neste navegador.');return;}
   const textoLimpo=textoSemEmojis(texto);if(!textoLimpo){audioStatus('Esta resposta não tem texto para ler.');return;}
-  pararFala();const utterance=new SpeechSynthesisUtterance(textoLimpo);utterance.lang='pt-BR';utterance.onstart=()=>audioStatus(numero?`Lendo a resposta ${numero} do Dake em português.`:'Lendo resposta do Dake em português.');utterance.onend=()=>audioStatus('Leitura concluída.');utterance.onerror=()=>audioStatus('A leitura em voz alta foi interrompida ou falhou.');window.speechSynthesis.speak(utterance);
+  if(botao&&botao===botaoFalaAtual){pararFala();audioStatus('Leitura interrompida.');return;}
+  pararFala();const utterance=new SpeechSynthesisUtterance(textoLimpo);utterance.lang='pt-BR';falaManualAtual=utterance;botaoFalaAtual=botao;atualizarBotaoFalaManual(true);
+  const encerrar=mensagem=>{if(falaManualAtual!==utterance)return;falaManualAtual=null;atualizarBotaoFalaManual(false);audioStatus(mensagem);};
+  utterance.onstart=()=>{if(falaManualAtual===utterance)audioStatus(numero?`Lendo a resposta ${numero} do Dake em português.`:'Lendo resposta do Dake em português.');};
+  utterance.onend=()=>encerrar('Leitura concluída.');utterance.onerror=()=>encerrar('A leitura em voz alta foi interrompida ou falhou.');
+  try{window.speechSynthesis.speak(utterance);}catch(e){encerrar('Não foi possível iniciar a leitura.');}
 }
-function pararFala(){if('speechSynthesis'in window)window.speechSynthesis.cancel();}
+function pararFala(){falaManualAtual=null;atualizarBotaoFalaManual(false);if('speechSynthesis'in window)window.speechSynthesis.cancel();}
 
 function normalizarTexto(texto) {
   return String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -649,7 +662,7 @@ function desenharMensagem(item) {
   if(!isBot&&typeof item.asciiDecoded==='string'){const decoded=document.createElement('div');decoded.className='ascii-decoded';decoded.textContent=`Texto decodificado: ${item.asciiDecoded}`;msgDiv.appendChild(decoded);}
   if(toolData||svgCode){const panel=document.createElement('section');panel.className='svg-drawing';panel.setAttribute('aria-label','Ilustração SVG em resposta do bot');criarPreviewFerramenta(panel,toolData?toolData.svg:svgCode,toolData?toolData.caption:'');msgDiv.appendChild(panel);}
   if(grounding)desenharMetadadosBusca(msgDiv,grounding);
-  if(isBot){const speakButton=document.createElement('button');speakButton.type='button';speakButton.className='message-audio';speakButton.textContent='Falar resposta';speakButton.setAttribute('aria-label',`Falar resposta ${responseNumber} do Dake`);speakButton.setAttribute('aria-describedby','audioStatus');speakButton.addEventListener('click',()=>falarResposta(plain,responseNumber));msgDiv.appendChild(speakButton);}
+  if(isBot){const speakButton=document.createElement('button');speakButton.type='button';speakButton.className='message-audio';speakButton.textContent='Falar resposta';speakButton.dataset.originalLabel=`Falar resposta ${responseNumber} do Dake`;speakButton.setAttribute('aria-label',speakButton.dataset.originalLabel);speakButton.setAttribute('aria-pressed','false');speakButton.setAttribute('aria-describedby','audioStatus');speakButton.addEventListener('click',()=>falarResposta(plain,responseNumber,speakButton));msgDiv.appendChild(speakButton);}
   chatBox.appendChild(msgDiv);chatBox.scrollTop=chatBox.scrollHeight;
 }
 
